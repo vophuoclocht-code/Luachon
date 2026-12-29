@@ -2,7 +2,6 @@
 const $=s=>document.querySelector(s);
 const DOW=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
 const ic=(n,c='')=>'<svg class="ic '+c+'"><use href="#'+n+'"/></svg>';
-const LV=['#6D28D9','#B02ACB','#F97316','#FCD34D'],LV2=['#6a2bc4','#a050e6','#dba0f7','#fbeaff'];
 /* Huy hiệu: số vòng sóng = số cấp, ngôi sao vàng ở tâm */
 const bspan=n=>'<span style="font-size:'+Math.min(.74,Math.max(.5,10.5/[...n].length)).toFixed(2)+'rem">'+esc(n)+'</span>';
 /* Màu khung theo 12 cấp: nội suy tím → hồng → cam → vàng kim */
@@ -41,7 +40,6 @@ function badge(lv){const L=lv-1,x=42;
       g+='<path d="'+d+'" stroke="#fff6c9" stroke-width="1" stroke-linecap="round" opacity=".8"/>'}
     g+=st(x,y,r,mix('#ffe08a','#fffbe0',k/5))}
   return g+'</svg>'}
-function ringSvg(p){return '<svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#eee7fa" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="url(#gp)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="'+(163.4*(1-p)).toFixed(1)+'" transform="rotate(-90 32 32)"/></svg>'}
 /* Cỡ chữ tên thói quen và icon đi cùng nhau, giảm dần khi tên dài */
 function nameFs(n){const L=[...n].length;return L<=7?1.6:L<=11?1.45:L<=16?1.25:1.05}
 function nameIc(x,fs){const p=Math.round(fs*24);return '<svg class="ic" style="width:'+p+'px;height:'+p+'px"><use href="#'+x.icon+'"/></svg>'}
@@ -70,14 +68,10 @@ function fitNames(){document.querySelectorAll('.habit .h-name').forEach(el=>{
   if(tryRun(2,1.3,.95,true))return;
   if(tryRun(3,1.0,.85,true))return;
   lines(3);set(.85)})}
-/* Mỗi cấp một số điểm riêng do người dùng nhập: lvs = [cấp1→2, cấp2→3, cấp3→4, mỗi ★] */
-function xpChips(L){return L.map((v,k)=>'<span class="xp" style="background:'+LV[k]+';color:'+(k>=2?'#331400':'#fff')+'">'+(k<3?(k+1)+'→'+(k+2):'mỗi ★')+' <b>'+v+'</b></span>').join('')}
-function updateXp(){}
-const MODE={log:'1 điểm / lần',day:'1 điểm / ngày đạt mục tiêu',amount:'điểm theo lượng'};
 function rManage(){const act=D.habits.filter(x=>!x.arch),arc=D.habits.filter(x=>x.arch),nm=D.cfg.names;
   let h='<h1 class="h-date">Quản lý</h1><p class="h-sub">'+act.length+' thói quen đang theo dõi</p><button class="btn btn-primary" data-new style="width:100%;margin:14px 0">'+ic('ui-plus')+' Thêm thói quen</button>';
   act.forEach((x,i)=>{const s=stat(x),c=lvCol(s.lv-1),fg=s.lv>=8?'#331400':'#fff',first=i===0,last=i===act.length-1;
-    h+='<div class="mg"><div class="mg-top"><span class="mg-ic" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')!important;color:'+fg+'!important">'+ic(x.icon,'l')+'</span><div class="grow"><div class="t">'+esc(x.name)+'</div><div class="n">'+esc(nm[s.lv-1])+(s.stars?' '+'★'.repeat(s.stars):'')+'</div><div class="n">'+s.pts+' điểm'+(s.pen>0?' (đã trừ '+s.pen+' vì bỏ lỡ)':'')+'</div></div></div>'+
+    h+='<div class="mg"><div class="mg-top"><span class="mg-ic" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')!important;color:'+fg+'!important">'+ic(x.icon,'l')+'</span><div class="grow"><div class="t">'+esc(x.name)+'</div><div class="n">'+esc(nm[s.lv-1])+(s.stars?' '+'★'.repeat(s.stars):'')+'</div><div class="n">'+s.pts+' điểm'+'</div></div></div>'+
     /* Hàng sắp xếp riêng, nút lớn, mờ đi khi đã ở đầu/cuối danh sách */
     '<div class="mg-mv"><button data-move="'+x.id+'|top"'+(first?' disabled':'')+'>'+ic('ui-top','s')+' Lên đầu</button><button data-move="'+x.id+'|-1"'+(first?' disabled':'')+'>'+ic('ui-up','s')+' Lên</button><button data-move="'+x.id+'|1"'+(last?' disabled':'')+'>'+ic('ui-down','s')+' Xuống</button></div>'+
     '<div class="mg-btns"><button data-adj="'+x.id+'|'+dayKey()+'">'+ic('ui-settings','s')+' Điều chỉnh</button><button data-edit="'+x.id+'">'+ic('ui-edit','s')+' Sửa</button><button data-arch="'+x.id+'">'+ic('ui-archive','s')+' Lưu trữ</button><button class="btn-danger" data-del="'+x.id+'">'+ic('ui-trash','s')+' Xóa</button></div></div>'});
@@ -91,9 +85,8 @@ let histOpen={},statDay=null,descOpen={};
 /* Lịch sử: mỗi ngày gom theo thói quen, hiện tổng số lần nhấn; bấm vào để xem từng lần */
 function rHistory(){let h='<h1 class="h-date">Lịch sử</h1>';const L=D.log.slice().sort((a,b)=>b.t-a.t),by={};
   for(const l of L){const k=dayKey(l.t);by[k]=by[k]||{};(by[k][l.h]=by[k][l.h]||[]).push(l)}
-  const pb={};for(const x of D.habits)for(const k of penDays(x))(pb[k]=pb[k]||[]).push(x);
   const ds={};for(const d of D.decisions||[]){const k=dayKey(d.t);(ds[k]=ds[k]||[]).push(d)}
-  const ks=[...new Set([...Object.keys(by),...Object.keys(pb),...Object.keys(ds)])].sort().reverse();if(!ks.length)h+='<div class="empty">Chưa có ghi nhận nào</div>';
+  const ks=[...new Set([...Object.keys(by),...Object.keys(ds)])].sort().reverse();if(!ks.length)h+='<div class="empty">Chưa có ghi nhận nào</div>';
   for(const k of ks){h+='<div class="day-head">'+dLab(k)+'</div><div class="group">';
     (ds[k]||[]).slice().reverse().forEach(d=>h+='<div class="row">'+ic('ui-choice')+'<div class="grow"><div class="n">Lựa chọn</div>'+d.items.map(i=>'<div class="t">'+esc(i.t)+'</div><div class="cx-chips">'+cxChips(i.fx,d.names)+'</div>').join('')+'</div><button data-ddel="'+d.t+'" aria-label="Xóa lựa chọn">'+ic('ui-trash','s')+'</button></div>');
     for(const id in by[k]){const x=D.habits.find(y=>y.id===id);if(!x)continue;const ls=by[k][id],key=k+'|'+id,open=!!histOpen[key],u=esc(unitOf(x));
@@ -108,7 +101,6 @@ function rHistory(){let h='<h1 class="h-date">Lịch sử</h1>';const L=D.log.sl
         return '<div class="row entry"><div class="grow n">'+tm+'</div><b>+'+l.v+' '+u+'</b>'+del+'</div>'}).join('')+
         '<div class="row"><button class="btn" data-adj="'+id+'|'+k+'" style="width:100%">'+ic('ui-settings','s')+' Điều chỉnh ngày này</button></div></div>';
       h+='</div>'}
-    (pb[k]||[]).forEach(x=>h+='<div class="row">'+ic(x.icon)+'<div class="grow"><div class="t">'+esc(x.name)+'</div><div class="n">Bỏ lỡ cả ngày</div></div><b style="color:#c0262d">−'+penN(x)+' điểm</b></div>');
     h+='</div>'}
   return h}
 /* Sheet điều chỉnh: sửa số lần/lượng hoặc điểm, đặt thành số mới hoặc cộng/trừ, kèm lý do */
@@ -139,28 +131,17 @@ function onlineBox(){const on=isOnline();
 function rSettings(){let h='<h1 class="h-date">Cài đặt</h1>'+onlineBox()+'<details class="group"><summary class="row xs"><span class="grow">Tên 12 cấp</span>'+ic('ui-down','s')+'</summary>';
   D.cfg.names.forEach((t,i)=>h+='<div class="row"><div class="grow">Tên cấp '+(i+1)+'</div><input type="text" maxlength="20" value="'+esc(t)+'" data-name="'+i+'" style="width:150px"></div>');
   h+='</details><div class="group"><div class="row"><div class="grow">Giờ bắt đầu ngày mới</div><select data-day style="width:110px"><option value="0"'+(D.cfg.dayStart==0?' selected':'')+'>00:00</option><option value="3"'+(D.cfg.dayStart==3?' selected':'')+'>03:00</option></select></div>'+
-  '<div class="row"><div class="grow">Rung</div>'+sw('vibrate',D.cfg.vibrate)+'</div><div class="row"><div class="grow">Giảm hiệu ứng</div>'+sw('reduce',D.cfg.reduce)+'</div></div><div class="group">'+
+  '<div class="row"><div class="grow">Giảm hiệu ứng</div>'+sw('reduce',D.cfg.reduce)+'</div></div><div class="group">'+
   '<div class="row"><button class="btn" data-export>'+ic('ui-download')+' Xuất sao lưu</button><label class="btn" style="margin-left:auto">'+ic('ui-upload')+' Nhập<input type="file" accept=".json,application/json" data-import hidden></label></div>'+
   '<div class="row"><button class="btn btn-danger" data-reset>Xóa toàn bộ dữ liệu</button></div></div><p class="h-sub" style="text-align:center">'+(isOnline()?'Đang ở chế độ online':'Đã sẵn sàng dùng không cần mạng')+'</p>';
   return h}
 const R={habits:rHabits,manage:rManage,history:rHistory,choices:rChoices,settings:rSettings};
-function formHtml(x){const isNew=!x;x=x||{name:'',icon:'h-star',kind:'count',unit:'lần',step:1,goal:1,mode:'log',limit:0};
+function formHtml(x){const isNew=!x;x=x||{name:'',icon:'h-star'};
   const L=lvsOf(x.id?x:{th:10,inc:5}),nm=D.cfg.names;
-  const seg=(k,o,c)=>'<div class="seg" data-seg="'+k+'">'+o.map(a=>'<button type="button" data-v="'+a[0]+'" class="'+(a[0]==c?'is-on':'')+'">'+a[1]+'</button>').join('')+'</div>';
-  const num=(id,l,v,m,s,cls)=>'<div class="field '+(cls||'')+'"><label for="'+id+'">'+l+'</label><input type="text" inputmode="numeric" pattern="[0-9]*" id="'+id+'" min="'+m+'" value="'+v+'">'+(s?'<small>'+s+'</small>':'')+'</div>';
-  const lab=['Thăng cấp 1: '+nm[0]+' → '+nm[1],'Thăng cấp 2: '+nm[1]+' → '+nm[2],'Thăng cấp 3: '+nm[2]+' → '+nm[3],'Mỗi ★ sau '+nm[3]];
-  return '<div class="f" id="fform" data-kind="'+x.kind+'"><h2 class="h-date">'+(x.id?'Sửa':'Thêm')+' thói quen</h2>'+
+  return '<div class="f" id="fform"><h2 class="h-date">'+(x.id?'Sửa':'Thêm')+' thói quen</h2>'+
   '<div class="fcard"><h3 class="fsec">Thông tin</h3><div class="field"><label for="f-name">Tên</label><input type="text" id="f-name" maxlength="40" value="'+esc(x.name)+'"></div>'+
   '<div class="field"><label for="f-desc">Mô tả (tuỳ chọn)</label><textarea id="f-desc" rows="3" placeholder="Ghi chú về thói quen này…">'+esc(x.desc||'')+'</textarea></div>'+
   '<div class="field" style="margin:0"><label>Biểu tượng</label><div class="icon-grid">'+HICONS.map(i=>'<button type="button" data-ic="'+i+'" class="'+(i===x.icon?'is-on':'')+'">'+ic(i)+'</button>').join('')+'</div></div></div>'+
-  '<div class="fcard"><h3 class="fsec">Cách ghi nhận</h3>'+seg('kind',[['count','Đếm lần'],['amount','Theo lượng']],x.kind)+
-  '<div class="g2" style="margin-top:12px"><div class="field"><label for="f-unit">Đơn vị</label><input type="text" id="f-unit" maxlength="12" placeholder="lần, ml, trang…" value="'+esc(x.unit)+'"></div>'+num('f-step','Cộng nhanh',x.step,1,'','only-amount')+'</div>'+
-  num('f-goal','Mục tiêu mỗi ngày',x.goal,0,'Nhập 0 = không đặt mục tiêu (làm 1 lần là xong, không giới hạn số lượng)')+'</div>'+
-  '<div class="fcard"><h3 class="fsec">Cách tính điểm</h3>'+seg('mode',[['log','Mỗi lần'],['day','Mỗi ngày'],['amount','Theo lượng']],x.mode)+
-  '<small class="hint">Mỗi lần: 1 lần ghi nhận = 1 điểm. Mỗi ngày: đạt mục tiêu = 1 điểm. Theo lượng: điểm bằng tổng lượng.</small>'+
-  '<div style="margin-top:12px">'+num('f-limit','Điểm tối đa mỗi ngày',x.limit,0,'Nhập 0 = không giới hạn')+'</div>'+
-  '<div class="pen-row"><div class="grow">Trừ điểm nếu bỏ lỡ một ngày<small>Ngày nào không ghi nhận được lần nào thì bị trừ điểm (tính từ khi bật, chưa tính hôm nay)</small></div><button type="button" class="switch" role="switch" aria-checked="'+!!x.penOn+'" data-fpen aria-label="Trừ điểm khi bỏ lỡ"></button></div>'+
-  '<div class="pen-amt" id="f-pen-amt" style="'+(x.penOn?'':'display:none')+'">'+num('f-pen','Điểm trừ mỗi ngày bỏ lỡ',penN(x),1,'')+'</div></div>'+
   '<details class="fcard xpd"><summary><span>Điểm cần thăng cấp</span><small>'+esc(nm[0])+' → '+esc(nm[11])+'</small>'+ic('ui-down','s')+'</summary>'+
   '<div class="qf"><div class="field"><label for="f-fb">Cấp đầu</label><input type="text" inputmode="numeric" pattern="[0-9]*" id="f-fb" min="1" value="'+L[0]+'"></div><div class="field"><label for="f-fi">Mỗi cấp thêm</label><input type="text" inputmode="numeric" pattern="[0-9]*" id="f-fi" min="0" value="'+Math.max(0,L[1]-L[0])+'"></div><button type="button" class="btn" data-fill>Điền nhanh</button></div>'+
   L.map((v,i)=>'<div class="lr2"><label for="f-l'+i+'">'+(i<11?esc(nm[i])+' → '+esc(nm[i+1]):'Mỗi ★ sau '+esc(nm[11]))+'</label><input class="lvin" type="text" inputmode="numeric" pattern="[0-9]*" id="f-l'+i+'" min="1" value="'+v+'"></div>').join('')+

@@ -4,7 +4,7 @@ const P={
 'ui-habits':'M12 3c.8 4.5 3 6.7 8 9-5 2.3-7.2 4.5-8 9-.8-4.5-3-6.7-8-9 5-2.3 7.2-4.5 8-9z',
 'ui-manage':'M5 7h14M5 12h14M5 17h9',
 'ui-history':'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z',
-'ui-choice':'M12 21v-8M12 13L6 6M12 13l6-7M6 11V6h5M13 6h5v5',
+'ui-choice':'M12 20v-4M12 16L3 6M12 16l9-10M3 11V6h5M16 6h5v5',
 'ui-settings':'M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4',
 'ui-undo':'M9 7L4 12l5 5M4 12h10a6 6 0 010 8h-3',
 'ui-up':'M6 15l6-6 6 6','ui-down':'M6 9l6 6 6-6','ui-top':'M6 5h12M6 17l6-6 6 6','ui-archive':'M4 7h16v4H4zM6 11v8h12v-8M10 15h4',

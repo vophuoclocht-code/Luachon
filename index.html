@@ -21,25 +21,19 @@
 <!-- Kho icon SVG (icons.js sẽ nạp vào đây) -->
 <svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"></svg>
 
-<!-- Khóa PIN 4 số (ui.js dựng bàn phím) -->
-<div id="lock" class="lock" hidden></div>
-
-<!-- Dải nhắc nhỏ: "Hôm nay còn X thói quen" -->
-<div id="remind" class="remind" hidden></div>
-
 <!-- Năm màn hình – nội dung do JS dựng -->
 <main id="main">
-  <section class="screen" id="screen-habits"   data-screen="habits"   aria-label="Thói quen"></section>
+  <section class="screen" id="screen-habits"   data-screen="habits"   aria-label="Thói quen" hidden></section>
   <section class="screen" id="screen-manage"   data-screen="manage"   aria-label="Quản lý" hidden></section>
   <section class="screen" id="screen-history"  data-screen="history"  aria-label="Lịch sử" hidden></section>
-  <section class="screen" id="screen-choices"  data-screen="choices"  aria-label="Lựa chọn" hidden></section>
+  <section class="screen" id="screen-choices"  data-screen="choices"  aria-label="Lựa chọn"></section>
   <section class="screen" id="screen-settings" data-screen="settings" aria-label="Cài đặt" hidden></section>
 </main>
 
 <!-- Thanh điều hướng dưới (nhãn luôn 1 hàng) -->
 <nav class="tabbar" id="tabbar" aria-label="Điều hướng">
-  <button class="tab" data-tab="choices"  ><svg class="ic"><use href="#ui-choice"/></svg><span>Lựa chọn</span></button>
-  <button class="tab is-active" data-tab="habits"   aria-current="page"><svg class="ic"><use href="#ui-habits"/></svg><span>Thói quen</span></button>
+  <button class="tab is-active" data-tab="choices" aria-current="page"><svg class="ic"><use href="#ui-choice"/></svg><span>Lựa chọn</span></button>
+  <button class="tab" data-tab="habits"><svg class="ic"><use href="#ui-habits"/></svg><span>Thói quen</span></button>
   <button class="tab" data-tab="manage"   ><svg class="ic"><use href="#ui-manage"/></svg><span>Quản lý</span></button>
   <button class="tab" data-tab="history"  ><svg class="ic"><use href="#ui-history"/></svg><span>Lịch sử</span></button>
   <button class="tab" data-tab="settings" ><svg class="ic"><use href="#ui-settings"/></svg><span>Cài đặt</span></button>
