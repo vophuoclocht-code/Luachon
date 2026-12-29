@@ -35,13 +35,7 @@ function toggleDesc(btn){const id=btn.dataset.info,o=descOpen[id]=!descOpen[id],
   if(still)return;
   const tuck=parseFloat(getComputedStyle(d).getPropertyValue('--tuck'))||14,to=o?box.offsetHeight:tuck;
   inn.animate([{height:from+'px'},{height:to+'px'}],{duration:320,easing:'cubic-bezier(.3,.7,.2,1)'})}
-/* Chạm khung = cộng. Giữ 0,55 giây = trừ. Kéo/cuộn quá 10px thì hủy */
-let pt=null,dId=null,sx=0,sy=0,moved=false,longHit=false;
-document.addEventListener('pointerdown',e=>{if(e.target.closest('.h-info'))return;const c=e.target.closest('.habit');if(!c)return;dId=c.dataset.id;sx=e.clientX;sy=e.clientY;moved=false;longHit=false;
-  pt=setTimeout(()=>{pt=null;if(!moved){longHit=true;doMinus(dId)}},550)});
-document.addEventListener('pointermove',e=>{if(dId&&!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>10){moved=true;clearTimeout(pt);pt=null}});
-document.addEventListener('pointerup',()=>{clearTimeout(pt);pt=null;const id=dId;dId=null;if(id&&!moved&&!longHit)doAdd(id)});
-document.addEventListener('pointercancel',()=>{clearTimeout(pt);pt=null;dId=null});
+/* Thẻ thói quen chỉ để xem: chạm hay giữ đều không cộng/trừ */
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.habit'))e.preventDefault()});
 document.addEventListener('click',e=>{const t=e.target,q=s=>t.closest(s);let m;
   if(m=q('[data-info]'))toggleDesc(m)
