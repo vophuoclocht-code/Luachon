@@ -45,7 +45,7 @@ async function cxRun(state,mine){
 const CX_QUICK=['Mệt, muốn nghỉ','Đang trì hoãn','Lo lắng, căng thẳng','Phân vân chưa quyết'];
 const cxChips=(f,names)=>Object.entries(f).map(([k,v])=>'<i class="cx-chip'+(v<0?' neg':'')+'">'+esc(cxName(k,names))+' '+(v>0?'+':'−')+Math.abs(v)+'</i>').join('');
 function rChoices(){
-  const p=D.pending,done=D.decisions||[];
+  const p=D.pending;
   let h='<div class="cx-wrap"><h1 class="h-date">Lựa chọn</h1>';
   if(cxBusy)return h+'<div class="empty">AI đang suy nghĩ…</div></div>';
   if(cxAsk)h+='<div class="cx-card"><button class="btn" data-cx="copy">1. Sao chép câu hỏi gửi AI</button><textarea id="cx-paste" rows="4" aria-label="Câu trả lời của AI" placeholder="2. Dán câu trả lời của AI vào đây"></textarea><button class="btn btn-primary" data-cx="paste">Dùng câu trả lời</button><button class="btn btn-ghost" data-cx="back">Hủy</button></div>';
@@ -57,7 +57,6 @@ function rChoices(){
     if(!p.locked){if(p.opts.length)h+='<div class="cx-add"><textarea id="cx-mine" rows="1" aria-label="Lựa chọn của riêng bạn" placeholder="Lựa chọn của riêng bạn…">'+esc(cxMine)+'</textarea><button class="btn" data-cx="mine">Thêm</button></div><button class="btn btn-primary cx-main" data-cx="lock">Bắt đầu làm</button>'}
     else h+='<p class="h-sub">Điểm sẽ được tính khi bạn kết thúc.</p><button class="btn btn-primary cx-main" data-cx="finish">Kết thúc</button>';
     h+='<button class="btn btn-ghost cx-main" data-cx="drop">Bỏ lượt này</button>'}
-  if(done.length)h+='<details class="group"><summary class="row">Đã kết thúc ('+done.length+')</summary>'+done.slice(-10).reverse().map(d=>'<div class="row"><div class="grow">'+d.items.map(i=>'<div class="t">'+esc(i.t)+'</div><div class="cx-chips">'+cxChips(i.fx,d.names)+'</div>').join('')+'</div><span class="n">'+dLab(dayKey(d.t))+'</span></div>').join('')+'</details>';
   return h+'<details class="group"><summary class="row">Kết nối AI ('+(cxKey()?'đã có khóa':'chưa có khóa')+')</summary><div class="row"><input type="password" data-cx-key aria-label="Khóa Gemini API" placeholder="Dán khóa Gemini API" value="'+esc(cxKey())+'" style="width:100%"></div></details></div>'}
 
 document.addEventListener('input',e=>{if(e.target.id==='cx-state')cxState=e.target.value;if(e.target.id==='cx-mine')cxMine=e.target.value});
@@ -74,8 +73,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!
   else if(a==='lock'){if(!p.opts.some(o=>o.on)){toast('Hãy chọn ít nhất một việc');return}p.locked=true}
   else if(a==='drop'){D.pending=null;cxState=''}
   else if(a==='finish'){const d={t:Date.now(),state:p.state,items:p.opts.filter(o=>o.on).map(o=>({t:o.t,fx:o.fx})),names:{}};
+    const before=lvSnap([...new Set(d.items.flatMap(i=>Object.keys(i.fx)))]);
     for(const i of d.items)for(const k in i.fx){const x=D.habits.find(y=>y.id===k);if(!x)continue;d.names[k]=x.name;
       D.log.push({id:uid(),h:k,t:d.t,v:0,c:0,p:0,q:i.fx[k],adj:true,note:i.t,did:d.t})}
     (D.decisions=D.decisions||[]).push(d);D.pending=null;cxState='';
-    showUndo(()=>{D.decisions=D.decisions.filter(x=>x!==d);D.log=D.log.filter(l=>l.did!==d.t);D.pending=p;save();render()})}
+    levelFx(before,()=>showUndo(()=>{D.decisions=D.decisions.filter(x=>x!==d);D.log=D.log.filter(l=>l.did!==d.t);D.pending=p;save();render()}))}
   save();render()});

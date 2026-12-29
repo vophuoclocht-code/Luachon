@@ -4,12 +4,13 @@ function render(){$('#screen-'+cur).innerHTML=R[cur]();if(cur==='habits')fitName
 /* Trên điện thoại, thanh địa chỉ co giãn khi cuộn cũng gây 'resize': chỉ căn lại tên khi đổi chiều ngang */
 let lastW=innerWidth;
 window.addEventListener('resize',()=>{if(innerWidth===lastW)return;lastW=innerWidth;if(cur==='habits')fitNames()});
-function go(t){const moved=t!==cur;cur=t;document.querySelectorAll('.screen').forEach(s=>s.hidden=s.dataset.screen!==t);
+const tabAt=t=>[...document.querySelectorAll('.tab')].findIndex(b=>b.dataset.tab===t);
+function go(t){const moved=t!==cur,dir=tabAt(t)>tabAt(cur)?1:-1;cur=t;document.querySelectorAll('.screen').forEach(s=>s.hidden=s.dataset.screen!==t);
   document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('is-active',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});render();
-  if(moved){const s=$('#screen-'+t);s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter');scrollTo(0,0)}}
+  if(moved){const s=$('#screen-'+t);s.style.setProperty('--dx',dir*18+'px');s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter');scrollTo(0,0)}}
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2200)}
 let sheetT;
-function sheet(h){const s=$('#sheet');clearTimeout(sheetT);s.classList.remove('closing');$('#sheet-panel').innerHTML=h;s.hidden=false}
+function sheet(h){const s=$('#sheet');clearTimeout(sheetT);s.classList.remove('closing');const p=$('#sheet-panel');p.style.transform=p.style.transition='';p.innerHTML=h;p.scrollTop=0;s.hidden=false}
 function closeSheet(){const s=$('#sheet'),done=()=>{s.hidden=true;s.classList.remove('closing')};
   if(D.cfg.reduce||matchMedia('(prefers-reduced-motion:reduce)').matches){done();return}
   s.classList.add('closing');clearTimeout(sheetT);sheetT=setTimeout(done,200)}
@@ -35,8 +36,8 @@ document.addEventListener('click',e=>{const t=e.target,q=s=>t.closest(s);let m;
   if(m=q('[data-info]'))toggleDesc(m)
   else if(m=q('[data-tab]'))go(m.dataset.tab);
   else if(m=q('.seg button')){const g=m.parentNode;g.querySelectorAll('button').forEach(b=>b.classList.toggle('is-on',b===m));adjRefresh(true)}
-  else if(m=q('[data-hx]')){const k=m.dataset.hx;histOpen[k]=!histOpen[k];render();
-    const d=histOpen[k]&&document.querySelector('[data-hx="'+k+'"]');if(d)d.nextElementSibling.classList.add('enter')}
+  else if(m=q('[data-hx]')){const k=m.dataset.hx;histOpen[k]=!histOpen[k];const tmp=document.createElement('div');tmp.innerHTML=R.history();
+    const n=tmp.querySelector('[data-hx="'+k+'"]').parentNode;m.parentNode.replaceWith(n);if(histOpen[k])n.lastElementChild.classList.add('enter')}
   else if(m=q('[data-hd]')){statDay=m.dataset.hd;render()}
   else if(q('[data-fill]')){const b=Math.max(1,+$('#f-fb').value||10),d=Math.max(0,+$('#f-fi').value||0);document.querySelectorAll('.lvin').forEach((e,i)=>e.value=b+i*d)}
   else if(m=q('[data-adj]')){const p=m.dataset.adj.split('|'),x=D.habits.find(h=>h.id===p[0]);if(x){sheet(adjHtml(x,p[1]));adjRefresh(true)}}
@@ -59,9 +60,9 @@ document.addEventListener('click',e=>{const t=e.target,q=s=>t.closest(s);let m;
     D.decisions=D.decisions.filter(x=>x!==d);D.log=D.log.filter(l=>l.did!==d.t);save();render();showUndo(()=>{D.decisions.push(d);D.decisions.sort((a,b)=>a.t-b.t);D.log.push(...ls);save();render()})}
   else if(m=q('[data-hdel]')){const l=removeLog(m.dataset.hdel);render();if(l)showUndo(()=>{D.log.push(l);save();render()})}
   else if(q('#undo')){if(undoFn)undoFn();undoFn=null;$('#undo').hidden=true}
-  else if(q('[data-online]')){toggleOnline()}
+  else if(m=q('[data-online]')){m.setAttribute('aria-checked',!isOnline());toggleOnline()}
   else if(q('[data-update]')){doUpdate()}
-  else if(m=q('[data-sw]')){const k=m.dataset.sw;D.cfg[k]=!D.cfg[k];save();document.body.classList.toggle('reduce-motion',D.cfg.reduce);render()}
+  else if(m=q('[data-sw]')){const k=m.dataset.sw;D.cfg[k]=!D.cfg[k];save();document.body.classList.toggle('reduce-motion',D.cfg.reduce);m.setAttribute('aria-checked',D.cfg[k])}
   else if(q('[data-export]'))exportJSON();
   else if(q('[data-reset]'))confirmBox('Xóa toàn bộ dữ liệu?',()=>setTimeout(()=>confirmBox('Chắc chắn chứ? Không thể khôi phục.',()=>{D=DEF();save();go('choices');toast('Đã xóa dữ liệu')}),50))});
 document.addEventListener('change',e=>{const t=e.target;
@@ -77,7 +78,7 @@ function askSW(w,msg,ms){return new Promise(res=>{if(!w){res({ok:false});return}
 function syncMode(){if(!('serviceWorker' in navigator))return;
   navigator.serviceWorker.ready.then(r=>{if(r.active)r.active.postMessage({type:'mode',mode:isOnline()?'online':'offline'})}).catch(()=>{})}
 function toggleOnline(){const on=!isOnline();try{localStorage.setItem('tq_online',on?'1':'0')}catch(e){}
-  syncMode();render();if(on)doUpdate();else toast('Đã về chế độ offline')}
+  syncMode();setTimeout(()=>{if(cur==='settings')render()},220);if(on)doUpdate();else toast('Đã về chế độ offline')}
 let updating=false;
 async function doUpdate(){
   if(updating)return;
@@ -122,10 +123,50 @@ function adjSave(){const a=adjCalc();if(isNaN(a.n)){toast('Hãy nhập một s�
   if(a.cur+a.d<0){toast('Kết quả không được nhỏ hơn 0');return}
   const k=a.r.key,t=k===dayKey()?Date.now():new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10),12).getTime(),o={t,note:$('#a-note').value.trim(),v:0,c:0,p:0};
   if(a.r.tg==='v'){o.v=a.d;o.c=a.h.kind==='count'?a.d:Math.round(a.d/(a.h.step||1))}else o.p=a.d;
-  const l=addAdj(a.h,o);adjCtx=null;closeSheet();render();showUndo(()=>{removeLog(l.id);render()})}
+  const before=lvSnap([a.h.id]),l=addAdj(a.h,o);adjCtx=null;closeSheet();render();levelFx(before,()=>showUndo(()=>{removeLog(l.id);render()}))}
 document.addEventListener('change',e=>{if(e.target.id==='a-date')adjRefresh(true)});
 document.addEventListener('input',e=>{if(e.target.id==='a-n')adjRefresh(false)});
 
 /* Ô nhập số: khi chạm vào, con trỏ đặt ở CUỐI số (ví dụ 23|); chỉ nhận chữ số */
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[inputmode="numeric"]'))setTimeout(()=>{try{t.setSelectionRange(t.value.length,t.value.length)}catch(_){}},0)});
 document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('input[inputmode="numeric"]')&&/\D/.test(t.value))t.value=t.value.replace(/\D/g,'')});
+
+/* iPhone chỉ hiện hiệu ứng nhấn (:active) khi có lắng nghe chạm */
+document.addEventListener('touchstart',()=>{},{passive:true});
+/* Vuốt bảng xuống để đóng */
+(()=>{const p=$('#sheet-panel');let y0=null,dy=0,t0=0;
+  p.addEventListener('touchstart',e=>{dy=0;y0=e.touches.length===1&&p.scrollTop<=0&&!e.target.closest('input,textarea,select')?e.touches[0].clientY:null;t0=e.timeStamp},{passive:true});
+  p.addEventListener('touchmove',e=>{if(y0===null)return;const d=e.touches[0].clientY-y0;
+    if(d<=0&&!dy){y0=null;return}dy=Math.max(0,d);e.preventDefault();p.style.transition='none';p.style.transform='translateY('+dy+'px)'},{passive:false});
+  const end=e=>{if(y0===null||!dy)return;y0=null;p.style.transition='transform .2s ease-out';
+    if(e.type==='touchend'&&(dy>110||(dy>40&&dy/(e.timeStamp-t0)>.5)))closeSheet();else p.style.transform=''};
+  p.addEventListener('touchend',end);p.addEventListener('touchcancel',end)})();
+
+/* ===== Thăng cấp toàn màn hình ===== */
+const lvSnap=ids=>ids.map(id=>D.habits.find(h=>h.id===id)).filter(Boolean).map(h=>{const s=stat(h);return{h,lv:s.lv,stars:s.stars}});
+let fxN=0;
+const orbY=lv=>{const L=lv-1,r=4.2+[1,1,1,1,4,5][L]*.5;return L>5?31:L<=1?50+r:L<=3?50-r:[34,31][L-4]}; /* trùng vị trí trong badge() */
+const fxBadge=lv=>{const u='fx'+(++fxN);return badge(lv).replace(/(id="|url\(#)(bd[kwg])/g,'$1'+u+'$2')}; /* id riêng để gradient không đụng thẻ đang ẩn */
+/* So sánh trước/sau, chiếu lần lượt từng thói quen vừa lên cấp, xong mới gọi then() */
+function levelFx(before,then){
+  const ups=before.map(b=>({b,a:stat(b.h)})).filter(x=>x.a.lv>x.b.lv||x.a.stars>x.b.stars);
+  const next=()=>{const u=ups.shift();if(!u){then();return}showLevel(u.b,u.a,next)};next()}
+function showLevel(b,a,done){
+  const nm=D.cfg.names,still=D.cfg.reduce||matchMedia('(prefers-reduced-motion:reduce)').matches,up=a.lv>b.lv,c=lvCol(a.lv-1),o=document.createElement('div');
+  o.className='lvfx'+(still?' still':'');o.setAttribute('role','alertdialog');o.setAttribute('aria-label','Thăng cấp '+b.h.name+': '+nm[a.lv-1]);o.tabIndex=-1;
+  o.style.cssText='--n0:'+c[0]+';--n1:'+c[1];
+  const sparks=still?'':Array.from({length:18},(_,i)=>'<b style="left:'+(6+(i*37)%89)+'%;--d:'+(1.5+(i%6)*.2).toFixed(2)+'s;--s:'+(6+i%4*3)+'px"></b>').join('');
+  /* quả cầu / ngôi sao luôn bay từ dưới lên đúng vị trí của cấp mới, kéo theo đuôi sáng */
+  const y=orbY(a.lv),fly=Math.max(24,orbY(b.lv)-y),label=nm[a.lv-1]+(a.stars?' ★'+a.stars:'');
+  const tail='<g class="tail">'+[1,2,3,4].map(i=>'<circle cx="42" cy="'+(y+6+i*5)+'" r="'+(2.6-i*.45)+'" fill="#ffe08a" opacity="'+(1-i*.18)+'"/>').join('')+'</g>';
+  o.innerHTML='<div class="lvfx-wash"></div>'+sparks+
+    '<div class="lvfx-mid"><p class="lvfx-habit">'+esc(b.h.name)+'</p>'+
+    '<div class="lvfx-stage" style="--fly:'+fly+'px"><i></i><i></i><i></i><div class="lvfx-glow"></div>'+
+    '<div class="lvfx-badge"><div class="old">'+fxBadge(b.lv)+'<span>'+esc(nm[b.lv-1])+'</span></div><div class="new">'+fxBadge(a.lv).replace('<g class="hero">','<g class="hero">'+tail)+'<span>'+esc(label)+'</span></div></div></div></div>'+
+    '<p class="lvfx-hint">Chạm để tiếp tục</p>';
+  document.body.appendChild(o);o.focus();if(navigator.vibrate)navigator.vibrate([20,60,30,900,80]);
+  const born=Date.now();let closed=false;
+  const close=()=>{if(closed)return;closed=true;clearTimeout(t);o.classList.add('out');setTimeout(()=>{o.remove();done()},still?0:260)};
+  const t=setTimeout(close,still?2500:5400);
+  o.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-born>700)close()});
+  o.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Enter')close()})}

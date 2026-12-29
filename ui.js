@@ -23,8 +23,9 @@ function badge(lv){const L=lv-1,x=42;
   if(L<=5){const m=[1,1,1,1,4,5][L],r=4.2+m*.5,f=mix('#ffc4ec','#ffe9a0',m/5),
       y=L<=1?50+r:L<=3?50-r:[34,31][L-4]; /* L0-1: cùng một vị trí (dưới nước, đỉnh chạm mặt nước y=50), không di chuyển | L2-3: đứng trên mặt nước | L4-5: bay cao */
     if(L===2||L===3)g+=rip(.85,L===3?6:3); /* sóng vẽ TRƯỚC: nửa sóng phía sau bị quả cầu che, quả cầu chạm mặt nước */
+    g+='<g class="hero">';
     for(let i=1;i<=Math.min(m-1,3);i++)g+='<circle cx="'+x+'" cy="'+(y+r+i*4.5).toFixed(1)+'" r="'+(1.7-i*.3).toFixed(1)+'" fill="#ffd24d" opacity="'+(.65-i*.15).toFixed(2)+'"/>';
-    g+='<circle cx="'+x+'" cy="'+y+'" r="'+(r*2.6).toFixed(1)+'" fill="url(#bdg)" opacity="'+(m===0?.2:.3+m*.1).toFixed(2)+'"/><circle cx="'+x+'" cy="'+y+'" r="'+r.toFixed(1)+'" fill="'+f+'"/><circle cx="'+(x-r*.3).toFixed(1)+'" cy="'+(y-r*.3).toFixed(1)+'" r="'+(r*.35).toFixed(1)+'" fill="#fff" opacity=".85"/>';
+    g+='<circle cx="'+x+'" cy="'+y+'" r="'+(r*2.6).toFixed(1)+'" fill="url(#bdg)" opacity="'+(m===0?.2:.3+m*.1).toFixed(2)+'"/><circle cx="'+x+'" cy="'+y+'" r="'+r.toFixed(1)+'" fill="'+f+'"/><circle cx="'+(x-r*.3).toFixed(1)+'" cy="'+(y-r*.3).toFixed(1)+'" r="'+(r*.35).toFixed(1)+'" fill="#fff" opacity=".85"/></g>';
     if(L<=1)g+='<rect y="40" width="84" height="44" fill="#8a4ee6" opacity="'+(L===1?.3:.4)+'"/>'; /* lớp nước phủ lên: quả cầu nằm dưới nước */
     if(L===1)g+=rip(.9,3)+'<ellipse cx="'+x+'" cy="50" rx="3" ry=".85" fill="#fff6c9" opacity=".9"/>'; /* Mệnh Tuyền: sóng trên mặt nước, đỉnh quả cầu (dưới nước) chạm mặt nước đúng tâm sóng */
     if(L===4)g+=rip(.23,3);
@@ -35,10 +36,11 @@ function badge(lv){const L=lv-1,x=42;
       g+='<circle cx="'+x+'" cy="'+y+'" r="'+R+'" fill="none" stroke="#fff6c9" stroke-width=".9" opacity="'+(k===3?.25:.5)+'"/>'}
     pts.forEach((p,i)=>{g+=st(+p[0].toFixed(1),+p[1].toFixed(1),2.5+(i%2)*.5,'#fff6c9',.95)});
     if(k===0)g+='<circle cx="'+x+'" cy="'+y+'" r="'+(r*1.9)+'" fill="none" stroke="#fff0b3" stroke-width="1" opacity=".55"/>';
+    g+='<g class="hero">';
     g+='<circle cx="'+x+'" cy="'+y+'" r="'+(r*(k===5?3:2.2)).toFixed(1)+'" fill="url(#bdg)" opacity="'+[.6,.65,.7,.75,.85,.98][k]+'"/>';
     if(k===5){let d='';for(let i=0;i<8;i++){const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);d+='M'+(x+r*1.25*c).toFixed(1)+' '+(y+r*1.25*s).toFixed(1)+'L'+(x+r*1.7*c).toFixed(1)+' '+(y+r*1.7*s).toFixed(1)}
       g+='<path d="'+d+'" stroke="#fff6c9" stroke-width="1" stroke-linecap="round" opacity=".8"/>'}
-    g+=st(x,y,r,mix('#ffe08a','#fffbe0',k/5))}
+    g+=st(x,y,r,mix('#ffe08a','#fffbe0',k/5))+'</g>'}
   return g+'</svg>'}
 /* Cỡ chữ tên thói quen và icon đi cùng nhau, giảm dần khi tên dài */
 function nameFs(n){const L=[...n].length;return L<=7?1.6:L<=11?1.45:L<=16?1.25:1.05}
