@@ -60,6 +60,8 @@ document.addEventListener('click',e=>{const t=e.target,q=s=>t.closest(s);let m;
   else if(m=q('[data-move]')){const p=m.dataset.move.split('|');moveHabit(p[0],p[1]);render()}
   else if(m=q('[data-arch]')){const x=D.habits.find(h=>h.id===m.dataset.arch);x.arch=!x.arch;if(x.arch)x.penEnd=dayKey();else{x.penFrom=dayKey();delete x.penEnd}save();render();toast(x.arch?'Đã lưu trữ':'Đã khôi phục')}
   else if(m=q('[data-del]')){const id=m.dataset.del;confirmBox('Xóa thói quen này và toàn bộ lịch sử của nó?',()=>{D.habits=D.habits.filter(h=>h.id!==id);D.log=D.log.filter(l=>l.h!==id);save();render()})}
+  else if(m=q('[data-ddel]')){const d=D.decisions.find(x=>x.t===+m.dataset.ddel),ls=D.log.filter(l=>l.did===d.t);
+    D.decisions=D.decisions.filter(x=>x!==d);D.log=D.log.filter(l=>l.did!==d.t);save();render();showUndo(()=>{D.decisions.push(d);D.decisions.sort((a,b)=>a.t-b.t);D.log.push(...ls);save();render()})}
   else if(m=q('[data-hdel]')){const l=removeLog(m.dataset.hdel);render();if(l)showUndo(()=>{D.log.push(l);save();render()})}
   else if(q('#undo')){if(undoFn)undoFn();undoFn=null;$('#undo').hidden=true}
   else if(m=q('[data-fpen]')){const on=m.getAttribute('aria-checked')!=='true';m.setAttribute('aria-checked',on);const a=$('#f-pen-amt');if(a)a.style.display=on?'':'none'}

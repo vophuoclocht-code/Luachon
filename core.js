@@ -12,7 +12,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 /* Khóa ngày theo "giờ bắt đầu ngày mới" */
 function dayKey(t=Date.now()){const d=new Date(t-D.cfg.dayStart*36e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function perDay(h){const m={};for(const l of D.log)if(l.h===h.id){const k=dayKey(l.t),e=m[k]||(m[k]={n:0,v:0,p:0});e.n+=(l.c!==undefined?l.c:1);e.v+=l.v;e.p+=(l.p||0)}
+function perDay(h){const m={};for(const l of D.log)if(l.h===h.id){const k=dayKey(l.t),e=m[k]||(m[k]={n:0,v:0,p:0,q:0});e.q+=(l.q||0); /* q = điểm từ Lựa chọn */
+    e.n+=(l.c!==undefined?l.c:1);e.v+=l.v;e.p+=(l.p||0)}
   for(const k in m){m[k].n=Math.max(0,m[k].n);m[k].v=Math.max(0,m[k].v)} /* điều chỉnh âm không làm số lần < 0 */
   return m}
 /* Điểm trong 1 ngày: mode log=mỗi lần 1đ, day=đạt mục tiêu 1đ, amount=theo tổng lượng; có trần theo limit */
@@ -34,9 +35,9 @@ function penDays(h,m){if(!h.penOn||!h.penFrom)return[];m=m||perDay(h);
   const end=h.arch?(h.penEnd||h.penFrom):dayKey(); /* thói quen đang lưu trữ thì không bị trừ thêm */
   return daysFrom(h.penFrom,end).filter(k=>k<end&&!(m[k]&&m[k].n>=1))}
 function stat(h){const m=perDay(h),k=dayKey(),pd=penDays(h,m);let pts=0,pen=0;
-  if(!pd.length){for(const d in m)pts+=dayPts(h,m[d])}
-  else{const ps=new Set(pd),pn=penN(h);
-    for(const d of [...new Set([...Object.keys(m),...pd])].sort()){const g=dayPts(h,m[d]),nx=Math.max(0,pts+g-(ps.has(d)?pn:0));pen+=pts+g-nx;pts=nx}}
+  const ps=new Set(pd),pn=penN(h);
+  for(const d of [...new Set([...Object.keys(m),...pd])].sort()){
+    const before=Math.max(0,pts+dayPts(h,m[d])+(m[d]&&m[d].q||0)),nx=Math.max(0,before-(ps.has(d)?pn:0));pen+=before-nx;pts=nx}
   let steps=0,rem=pts;while(steps<999&&rem>=need(h,steps)){rem-=need(h,steps);steps++}
   const t=m[k]||{n:0,v:0},tp=dayPts(h,t);
   return{pts,pen,missed:pd.length,th:need(h,steps),lv:Math.min(12,steps+1),stars:Math.max(0,steps-11),into:rem,today:t,todayPts:tp,full:h.limit>0&&dayPts(h,{n:t.n,v:t.v})>=h.limit}}

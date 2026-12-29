@@ -92,13 +92,17 @@ let histOpen={},statDay=null,descOpen={};
 function rHistory(){let h='<h1 class="h-date">Lịch sử</h1>';const L=D.log.slice().sort((a,b)=>b.t-a.t),by={};
   for(const l of L){const k=dayKey(l.t);by[k]=by[k]||{};(by[k][l.h]=by[k][l.h]||[]).push(l)}
   const pb={};for(const x of D.habits)for(const k of penDays(x))(pb[k]=pb[k]||[]).push(x);
-  const ks=[...new Set([...Object.keys(by),...Object.keys(pb)])].sort().reverse();if(!ks.length)h+='<div class="empty">Chưa có ghi nhận nào</div>';
+  const ds={};for(const d of D.decisions||[]){const k=dayKey(d.t);(ds[k]=ds[k]||[]).push(d)}
+  const ks=[...new Set([...Object.keys(by),...Object.keys(pb),...Object.keys(ds)])].sort().reverse();if(!ks.length)h+='<div class="empty">Chưa có ghi nhận nào</div>';
   for(const k of ks){h+='<div class="day-head">'+dLab(k)+'</div><div class="group">';
+    (ds[k]||[]).slice().reverse().forEach(d=>h+='<div class="row">'+ic('ui-choice')+'<div class="grow"><div class="n">Lựa chọn</div>'+d.items.map(i=>'<div class="t">'+esc(i.t)+'</div><div class="cx-chips">'+cxChips(i.fx,d.names)+'</div>').join('')+'</div><button data-ddel="'+d.t+'" aria-label="Xóa lựa chọn">'+ic('ui-trash','s')+'</button></div>');
     for(const id in by[k]){const x=D.habits.find(y=>y.id===id);if(!x)continue;const ls=by[k][id],key=k+'|'+id,open=!!histOpen[key],u=esc(unitOf(x));
-      const cnt=Math.max(0,ls.reduce((a,l)=>a+(l.c!==undefined?l.c:1),0)),tot=Math.max(0,ls.reduce((a,l)=>a+l.v,0)),pp=ls.reduce((a,l)=>a+(l.p||0),0),adj=ls.some(l=>l.adj),sub=[];
+      const cnt=Math.max(0,ls.reduce((a,l)=>a+(l.c!==undefined?l.c:1),0)),tot=Math.max(0,ls.reduce((a,l)=>a+l.v,0)),pp=ls.reduce((a,l)=>a+(l.p||0),0),adj=ls.some(l=>l.adj&&!l.did),qq=ls.reduce((a,l)=>a+(l.q||0),0),sub=[];
+      if(qq)sub.push('Từ lựa chọn '+(qq>0?'+':'−')+Math.abs(qq)+' điểm');
       if(x.kind==='amount')sub.push('Tổng '+tot+' '+u);if(pp)sub.push('Điểm chỉnh '+(pp>0?'+':'−')+Math.abs(pp));else if(adj)sub.push('đã điều chỉnh');
       h+='<div class="hx"><button class="row hx-h" data-hx="'+key+'" aria-expanded="'+open+'">'+ic(x.icon)+'<div class="grow"><div class="t">'+esc(x.name)+'</div>'+(sub.length?'<div class="n">'+sub.join(' · ')+'</div>':'')+'</div><span class="hx-n"><b>'+cnt+'</b> lần</span>'+ic(open?'ui-up':'ui-down','s')+'</button>';
       if(open)h+='<div class="hx-d">'+ls.map(l=>{const d=new Date(l.t),tm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),del='<button data-hdel="'+l.id+'" aria-label="Xóa">'+ic('ui-trash','s')+'</button>';
+        if(l.did)return '<div class="row entry"><div class="grow"><div class="n"><span class="adj-tag">Lựa chọn</span> '+tm+'</div><b>'+(l.q>0?'+':'−')+Math.abs(l.q)+' điểm</b><div class="n">'+esc(l.note)+'</div></div></div>';
         if(l.adj){const amt=l.p?(l.p>0?'+':'−')+Math.abs(l.p)+' điểm':(l.v>0?'+':'−')+Math.abs(l.v)+' '+u;
           return '<div class="row entry"><div class="grow"><div class="n"><span class="adj-tag">Điều chỉnh</span> '+tm+'</div><b>'+amt+'</b>'+(l.note?'<div class="n" style="font-style:italic">Lý do: '+esc(l.note)+'</div>':'')+'</div>'+del+'</div>'}
         return '<div class="row entry"><div class="grow n">'+tm+'</div><b>+'+l.v+' '+u+'</b>'+del+'</div>'}).join('')+
