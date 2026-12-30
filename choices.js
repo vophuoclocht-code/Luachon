@@ -48,14 +48,14 @@ const cxChips=(f,names)=>Object.entries(f).map(([k,v])=>'<i class="cx-chip'+(v<0
 function cxOpt(o,i,locked){
   return '<label class="cx-opt">'+(locked?'':'<input type="checkbox" data-cx-on="'+i+'"'+(o.on?' checked':'')+'>')+'<span><b>'+esc(o.t)+'</b>'+(o.why?'<small>'+esc(o.why)+'</small>':'')+'<span class="cx-chips">'+cxChips(o.fx)+'</span></span>'+'</label>'}
 function cxForm(){
-  return '<div class="cx-card"><span class="cx-q">Bạn đang cân nhắc gì?</span>'+
+  return '<div class="cx-card cx-form"><span class="cx-q">Bạn đang cân nhắc gì?</span>'+
     cxList.map((t,i)=>'<div class="cx-line"><textarea rows="1" data-cx-item="'+i+'" enterkeyhint="next" aria-label="Lựa chọn '+(i+1)+'" placeholder="Lựa chọn '+(i+1)+'">'+esc(t)+'</textarea>'+(cxList.length>1?'<button type="button" class="cx-del" data-cx="del" data-i="'+i+'" aria-label="Xóa lựa chọn '+(i+1)+'">×</button>':'')+'</div>').join('')+
     '<button type="button" class="cx-more" data-cx="more">+ Thêm lựa chọn</button>'+
     '<label class="cx-lab" for="cx-state">Bạn đang thế nào? (không bắt buộc)</label><textarea id="cx-state" rows="2">'+esc(cxState)+'</textarea>'+
     '<button class="btn btn-primary" data-cx="suggest">Chấm điểm và gợi ý thêm</button></div>'}
 function rChoices(){
   const p=D.pending;
-  let h='<div class="cx-wrap"><h1 class="h-date">Lựa chọn</h1>';
+  let h='<div class="cx-wrap"><header class="cx-hero"><h1>Lựa chọn</h1><p>Mỗi lựa chọn là một bước tu luyện.</p></header>';
   if(cxBusy)return h+'<div class="empty">AI đang chấm điểm…</div></div>';
   if(cxAsk)h+='<div class="cx-card"><button class="btn" data-cx="copy">1. Sao chép câu hỏi gửi AI</button><textarea id="cx-paste" rows="4" aria-label="Câu trả lời của AI" placeholder="2. Dán câu trả lời của AI vào đây"></textarea><button class="btn btn-primary" data-cx="paste">Dùng câu trả lời</button><button class="btn btn-ghost" data-cx="back">Quay lại</button></div>';
   else if(!p)h+=cxForm();

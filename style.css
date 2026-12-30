@@ -432,41 +432,43 @@ input[type=date]{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid
 /* Trừ điểm khi bỏ lỡ (Quản lý + form) */
 
 /* ---- Lựa chọn ---- */
-.cx-wrap{max-width:640px;margin:0 auto;display:grid;gap:var(--s3)}
-.cx-wrap>*{margin:0}
-.cx-card{display:grid;gap:var(--s3);padding:var(--s4);background:var(--card);border-radius:var(--r-l);box-shadow:var(--sh-m)}
-.cx-q{font:600 1.15rem var(--serif)}
-.cx-wrap textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:var(--r-m);background:var(--bg);resize:vertical}
-.cx-advice{padding:var(--s3) var(--s4);border-radius:var(--r-m);background:#f1e6ff;color:var(--p-deep)}
-.cx-opt{display:flex;gap:var(--s3);padding:var(--s4);background:var(--card);border:2px solid transparent;border-radius:var(--r-m);box-shadow:var(--sh-s);cursor:pointer}
-.cx-opt:has(input:checked){border-color:var(--p-light);background:#f6edff}
-.cx-opt input{width:22px;height:22px;flex:none;accent-color:var(--p)}
-.cx-opt small{display:block;color:var(--ink2)}
-.cx-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.cx-chip{font:600 .8rem var(--sans);padding:3px 10px;border-radius:var(--r-pill);background:var(--gold-soft);color:#6b3d00}
-.cx-chip.neg{background:#fde2e4;color:#a11d26}
-.cx-chip.mine{background:var(--p);color:#fff}
-.cx-main{width:100%;min-height:50px}
-.cx-card .btn{width:100%;min-height:52px}
-.cx-opt{align-items:flex-start;overflow-wrap:anywhere}
-.cx-opt>span{flex:1;min-width:0}
-.cx-opt input{width:26px;height:26px;margin:0}
+.cx-wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;counter-reset:cx}
+.cx-hero{position:relative;overflow:hidden;padding:20px;border-radius:var(--r-l);background:var(--grad-brand);color:#fff;box-shadow:var(--sh-l)}
+.cx-hero::after{content:"";position:absolute;right:-50px;bottom:-70px;width:170px;height:170px;border-radius:50%;border:2px solid rgba(255,196,87,.6);box-shadow:0 0 0 18px rgba(255,196,87,.18),0 0 0 38px rgba(255,196,87,.09)}
+.cx-hero h1{margin:0;font:700 1.7rem var(--serif);color:var(--gold-soft)}
+.cx-hero p{margin:4px 0 0;max-width:80%;font-size:.92rem}
+.cx-card{display:flex;flex-direction:column;gap:12px;padding:var(--s4);background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--sh-m)}
+.cx-q{font:700 1.12rem var(--serif);color:var(--p-deep)}
+.cx-lab{font-size:.9rem;color:var(--ink2)}
+.cx-wrap textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:var(--r-m);background:var(--bg);line-height:1.5;resize:none}
 .cx-line{display:flex;gap:var(--s2);align-items:flex-start}
-.cx-wrap .cx-line textarea{flex:1;min-width:0;min-height:50px;resize:none;overflow:hidden;field-sizing:content}
-.cx-line .btn{flex:none;width:auto;min-height:50px;padding:0 var(--s4)}
+.cx-wrap .cx-line textarea{flex:1;min-width:0;min-height:50px;overflow:hidden;field-sizing:content}
+.cx-form .cx-line::before{counter-increment:cx;content:counter(cx);flex:none;width:30px;height:30px;margin-top:10px;border-radius:50%;display:grid;place-items:center;background:var(--grad-gold);color:var(--p-deep);font-weight:700}
 .cx-del{flex:none;height:50px;font-size:1.5rem;color:var(--ink2)}
-.cx-more{border:1.5px dashed var(--p-light);border-radius:var(--r-m);color:var(--p);font-weight:600;min-height:48px}
-.cx-lab{font-size:.9rem;color:var(--ink2);margin-top:var(--s2)}
-.cx-h{font:600 1rem var(--serif);margin:var(--s2) 0 0!important}
-@media (max-width:480px){
-  #screen-choices{padding-left:var(--s3);padding-right:var(--s3)}
-  .cx-card{border-radius:var(--r-m)}
-  .cx-opt{padding:14px var(--s3)}
-}
-
-/* ===== Điện thoại: phản hồi chạm và chuyển động mượt (chỉ dùng transform/opacity) ===== */
-button,summary,label,input,select,textarea{touch-action:manipulation}
-input,textarea,select{font-size:max(16px,1em)} /* tránh iPhone tự phóng to khi chạm vào ô nhập */
+.cx-more{border:1.5px dashed var(--p-light);border-radius:var(--r-pill);color:var(--p);font-weight:600;min-height:48px;padding:0 var(--s4)}
+.cx-wrap .btn{min-height:52px;justify-content:center;border-radius:var(--r-pill)}
+.cx-wrap .btn-primary,.cx-keybox .btn-primary{width:100%;background:var(--grad-brand);color:#fff;box-shadow:var(--sh-m)}
+.cx-line .btn{flex:none;padding:0 var(--s4)}
+.cx-advice{margin:0;padding:var(--s3) var(--s4);border-radius:var(--r-m);border-left:5px solid var(--gold);background:#f1e6ff;color:var(--p-deep);text-align:justify}
+.cx-wrap .h-sub{margin:0;text-align:justify}
+.cx-h{display:flex;align-items:center;gap:10px;margin:6px 0 0;font:700 1.05rem var(--serif);color:var(--p-deep)}
+.cx-h::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--gold),transparent)}
+.cx-opt{display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:12px;align-items:start;padding:16px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--p-light);border-radius:var(--r-m);box-shadow:var(--sh-s);overflow-wrap:anywhere;cursor:pointer}
+.cx-opt:not(:has(input)){grid-template-columns:minmax(0,1fr)}
+.cx-opt:has(input:checked){background:var(--grad-brand);border-left-color:var(--gold);color:#fff;box-shadow:var(--sh-m)}
+.cx-opt input{width:26px;height:26px;margin:0;accent-color:var(--gold)}
+.cx-opt>span{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cx-opt small{display:block;color:var(--ink2);font-size:.9rem}
+.cx-opt:has(input:checked) small{color:#f3e4ff}
+.cx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cx-chips:empty{display:none}
+.cx-chip{font:600 .82rem var(--sans);padding:4px 11px;border-radius:var(--r-pill);background:var(--gold-soft);color:#6b3d00}
+.cx-chip.neg{background:#fde2e4;color:#a11d26}
+.cx-main{width:100%;min-height:50px}
+.cx-keybox{margin-bottom:var(--s4)}
+.cx-keybox input{width:100%;min-height:50px}
+.cx-keybox .btn{width:100%;min-height:48px}
+.cx-keybox a{color:var(--p);overflow-wrap:anywhere}
 button,.cx-opt{transition:transform .14s ease-out,opacity .14s ease-out}
 button.switch{transition:background .2s}
 button:active:not(:disabled),.cx-opt:active{transform:scale(.97);opacity:.85}
@@ -554,33 +556,3 @@ body.reduce-motion *,body.reduce-motion *::after{transition-duration:.01ms!impor
 .lvfx .r-nova{transform-origin:42px 31px;animation:rNova 1.3s calc(3.55s + var(--i)*.4s) ease-out}
 @keyframes rNova{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(3)}}
 
-.cx-keybox{margin-bottom:var(--s4)}
-.cx-keybox input{width:100%;min-height:50px;font-size:16px}
-.cx-keybox .btn{width:100%;min-height:48px}
-.cx-keybox a{color:var(--p);overflow-wrap:anywhere}
-
-/* Lựa chọn: một phông chữ, cỡ đều, lề thẳng, chữ căn đều hai bên */
-.cx-wrap,.cx-wrap *{font-family:var(--sans)}
-.cx-wrap{display:flex;flex-direction:column;align-items:stretch;gap:12px}
-.cx-wrap>*{width:100%;margin:0!important;box-sizing:border-box}
-.cx-card{display:flex;flex-direction:column;gap:12px}
-.cx-wrap :is(p,b,small,.cx-q,.cx-lab,textarea){text-align:justify;hyphens:none}
-.cx-wrap :is(textarea,input:not([type=checkbox]),.btn,.cx-more,b,p,.cx-q){font-size:1rem;line-height:1.5}
-.cx-wrap :is(small,.cx-lab){font-size:.9rem;line-height:1.5}
-.cx-wrap .cx-h{font:700 1rem var(--sans)}
-.cx-wrap textarea{width:100%;box-sizing:border-box;padding:12px 14px}
-.cx-wrap :is(.btn,.cx-more){justify-content:center;text-align:center;min-height:50px}
-.cx-wrap .cx-line>.cx-del{width:44px}
-.cx-wrap .cx-opt{display:flex;gap:12px;padding:14px;box-sizing:border-box}
-.cx-wrap .cx-opt>span{display:flex;flex-direction:column;gap:4px}
-
-/* Khung lựa chọn: ô tích một cột, nội dung một cột */
-.cx-wrap .cx-opt{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start;column-gap:12px;padding:16px;border:1.5px solid #e5d9f7;border-radius:16px;background:#fff}
-.cx-wrap .cx-opt:not(:has(input)){grid-template-columns:minmax(0,1fr)}
-.cx-wrap .cx-opt:has(input:checked){border-color:var(--p);background:#f5effd}
-.cx-wrap .cx-opt input{width:24px;height:24px;margin:0;accent-color:var(--p)}
-.cx-wrap .cx-opt>span{gap:8px;min-width:0}
-.cx-wrap .cx-opt :is(b,small){display:block;margin:0;text-align:left}
-.cx-wrap .cx-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0}
-.cx-wrap .cx-chips:empty{display:none}
-.cx-wrap .cx-chip{display:inline-flex;align-items:center;min-height:28px;margin:0;padding:0 10px;border-radius:999px;font-size:.85rem;font-style:normal}
