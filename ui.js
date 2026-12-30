@@ -90,7 +90,7 @@ function rHistory(){let h='<h1 class="h-date">Lịch sử</h1>';const L=D.log.sl
   const ds={};for(const d of D.decisions||[]){const k=dayKey(d.t);(ds[k]=ds[k]||[]).push(d)}
   const ks=[...new Set([...Object.keys(by),...Object.keys(ds)])].sort().reverse();if(!ks.length)h+='<div class="empty">Chưa có ghi nhận nào</div>';
   for(const k of ks){h+='<div class="day-head">'+dLab(k)+'</div><div class="group">';
-    (ds[k]||[]).slice().reverse().forEach(d=>h+='<div class="row">'+ic('ui-choice')+'<div class="grow"><div class="n">Lựa chọn</div>'+d.items.map(i=>'<div class="t">'+esc(i.t)+'</div><div class="cx-chips">'+cxChips(i.fx,d.names)+'</div>').join('')+'</div><button data-ddel="'+d.t+'" aria-label="Xóa lựa chọn">'+ic('ui-trash','s')+'</button></div>');
+    (ds[k]||[]).slice().reverse().forEach(d=>h+=cxHist(d));
     for(const id in by[k]){const x=D.habits.find(y=>y.id===id);if(!x)continue;const ls=by[k][id],key=k+'|'+id,open=!!histOpen[key],u=esc(unitOf(x));
       const cnt=Math.max(0,ls.reduce((a,l)=>a+(l.c!==undefined?l.c:1),0)),tot=Math.max(0,ls.reduce((a,l)=>a+l.v,0)),pp=ls.reduce((a,l)=>a+(l.p||0),0),adj=ls.some(l=>l.adj&&!l.did),qq=ls.reduce((a,l)=>a+(l.q||0),0),sub=[];
       if(qq)sub.push('Từ lựa chọn '+(qq>0?'+':'−')+Math.abs(qq)+' điểm');

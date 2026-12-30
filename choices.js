@@ -15,9 +15,9 @@ function cxPrompt(state,mine){
   const hs=cxHabits(),p=D.pending,old=p?p.opts.filter(o=>!o.mine).map(o=>o.t):[];
   return 'Bạn là người đồng hành giúp tôi ra quyết định. Trả lời bằng tiếng Việt.'+(state?'\nTrạng thái của tôi: '+state:'')+
   '\nCác lựa chọn do TÔI đưa ra: '+JSON.stringify(mine)+
-  '\nViệc của bạn: (1) chấm điểm từng lựa chọn của tôi, giữ nguyên câu chữ và thứ tự, mine=true; (2) gợi ý thêm 2-3 lựa chọn KHÁC, cụ thể, làm được trong hôm nay, mine=false.'+
+  '\nViệc của bạn: (1) chấm điểm từng lựa chọn của tôi, giữ nguyên câu chữ và thứ tự, mine=true; (2) gợi ý thêm ÍT NHẤT '+mine.length+' lựa chọn KHÁC (bằng hoặc nhiều hơn số lựa chọn của tôi), không trùng nhau, cụ thể, làm được trong hôm nay, mine=false.'+
   (old.length?' Các gợi ý trước đó, giữ lại nếu còn phù hợp: '+JSON.stringify(old)+'.':'')+
-  (hs.length?'\nThói quen của tôi: '+JSON.stringify(hs.map(h=>({ten:h.name,moTa:h.desc||''})))+'. Trong fx, chỉ dùng đúng tên thói quen ở trên (0-3 thói quen thật sự liên quan, không liên quan thì để {}). Điểm là số nguyên từ -3 đến 3; lựa chọn né tránh thì bị trừ.':'\nTôi chưa có thói quen nào, để fx là {}.')+
+  (hs.length?'\nThói quen của tôi: '+JSON.stringify(hs.map(h=>({ten:h.name,moTa:h.desc||''})))+'. moTa là căn cứ chính để chấm: đọc kỹ moTa, làm đúng điều nó mô tả thì cộng, làm ngược lại thì trừ; moTa trống mới suy ra từ tên. moTa có thể gồm định nghĩa và các khái niệm liên quan: xét cả các khái niệm đó. Trong fx, chỉ dùng đúng tên thói quen ở trên (0-3 thói quen thật sự liên quan, không liên quan thì để {}). Điểm là số nguyên từ -3 đến 3; lựa chọn né tránh thì bị trừ.':'\nTôi chưa có thói quen nào, để fx là {}.')+
   ' Nếu nội dung cho thấy tôi có thể gặp nguy hiểm hoặc muốn tự làm hại mình, đừng chấm điểm: để options rỗng và khuyên tôi tìm người giúp ngay (cấp cứu 115).'+
   '\nChỉ trả về JSON: {"advice":"1-2 câu","options":[{"t":"việc cần làm","why":"nhận xét ngắn","mine":true,"fx":{"tên thói quen":1}}]}'}
 
@@ -31,7 +31,7 @@ function cxApply(text,state,mine){
   if(all.length){ /* rỗng = AI cảnh báo an toàn, chỉ hiện lời khuyên */
     const marked=all.filter(x=>x.mine),used=new Set();
     const own=mine.map((t,i)=>{const x=all.find(y=>cxNorm(y.t)===cxNorm(t))||marked[i]||{};used.add(x);return make(x,t,true)});
-    opts=own.concat(all.filter(x=>!used.has(x)&&!x.mine).slice(0,4).map(x=>make(x,String(x.t),false)))}
+    opts=own.concat(all.filter(x=>!used.has(x)&&!x.mine&&!mine.some(t=>cxNorm(t)===cxNorm(x.t))).slice(0,12).map(x=>make(x,String(x.t),false)))}
   D.pending={state,advice:String(o.advice||''),locked:false,opts};
   cxAsk=null;cxMine='';cxList=[''];cxState='';save();return true}
 
@@ -40,7 +40,12 @@ async function cxRun(state,mine){
   if(!cxKey()){cxAsk={prompt,state,mine};render();return}
   cxBusy=true;render();
   try{
-    const j=await cxCall(prompt);cxApply(j.candidates[0].content.parts.map(p=>p.text||'').join(''),state,mine)
+    const ask=async q=>(await cxCall(q)).candidates[0].content.parts.map(p=>p.text||'').join('');
+    let text=await ask(prompt);
+    const extra=t=>{try{const a=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)).options;return a.length?a.filter(x=>x&&x.t&&!x.mine&&!mine.some(m=>cxNorm(m)===cxNorm(x.t))).length:Infinity}catch(e){return -1}};
+    if(extra(text)<mine.length){ /* thiếu gợi ý: hỏi lại một lần */
+      try{const again=await ask(prompt+'\nBắt buộc: phải có ít nhất '+mine.length+' lựa chọn mine=false.');if(extra(again)>extra(text))text=again}catch(e){}}
+    cxApply(text,state,mine)
   }catch(e){toast(cxErr(e))}
   cxBusy=false;if(cur==='choices')render()}
 
@@ -98,6 +103,14 @@ async function cxTest(){
   try{await cxCall('Chỉ trả về JSON: {"ok":true}');cxMsg='Kết nối thành công. AI đã sẵn sàng.'}catch(e){cxMsg=cxErr(e)}
   if(cur==='settings')render()}
 
+/* Một lượt lựa chọn trong Lịch sử (dữ liệu cũ thiếu why/others vẫn hiện được) */
+function cxHist(d){
+  const tm=new Date(d.t),two=n=>String(n).padStart(2,'0'),who=i=>i.mine===undefined?'':'<span class="cx-who">'+(i.mine?'Của bạn':'AI gợi ý')+'</span>';
+  return '<div class="cx-hist"><div class="cx-hist-top"><span class="adj-tag">Lựa chọn</span><span class="grow">'+two(tm.getHours())+':'+two(tm.getMinutes())+'</span><button data-ddel="'+d.t+'" aria-label="Xóa lựa chọn">'+ic('ui-trash','s')+'</button></div>'+
+    (d.state?'<p class="cx-hist-state">Trạng thái: '+esc(d.state)+'</p>':'')+
+    d.items.map(i=>'<div class="cx-hist-item">'+who(i)+'<b>'+esc(i.t)+'</b>'+(i.why?'<small>'+esc(i.why)+'</small>':'')+'<div class="cx-chips">'+cxChips(i.fx,d.names)+'</div></div>').join('')+
+    (d.advice||(d.others||[]).length?'<details><summary>Xem thêm</summary>'+(d.advice?'<p>'+esc(d.advice)+'</p>':'')+((d.others||[]).length?'<p>Không chọn:</p><ul>'+d.others.map(o=>'<li>'+esc(o.t)+'</li>').join('')+'</ul>':'')+'</details>':'')+'</div>'}
+
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.cxKey!==undefined){cxSetKey(t.value);cxMsg=''}
   if(t.id==='cx-state')cxState=t.value;if(t.id==='cx-mine')cxMine=t.value;if(t.dataset.cxItem!==undefined)cxList[+t.dataset.cxItem]=t.value;
@@ -123,7 +136,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!
     /* thử đóng app; nếu máy chặn thì nhắc vuốt thoát */
     setTimeout(()=>{window.close();setTimeout(()=>{if(!document.hidden)toast('Đã lưu. Vuốt lên để thoát app')},400)},300)}
   else if(a==='drop'){D.pending=null;cxState=''}
-  else if(a==='finish'){const d={t:Date.now(),state:p.state,items:p.opts.filter(o=>o.on).map(o=>({t:o.t,fx:o.fx})),names:{}};
+  else if(a==='finish'){const d={t:Date.now(),state:p.state,advice:p.advice,items:p.opts.filter(o=>o.on).map(o=>({t:o.t,fx:o.fx,why:o.why,mine:o.mine})),others:p.opts.filter(o=>!o.on).map(o=>({t:o.t,mine:o.mine})),names:{}};
     const before=lvSnap([...new Set(d.items.flatMap(i=>Object.keys(i.fx)))]);
     for(const i of d.items)for(const k in i.fx){const x=D.habits.find(y=>y.id===k);if(!x)continue;d.names[k]=x.name;
       D.log.push({id:uid(),h:k,t:d.t,v:0,c:0,p:0,q:i.fx[k],adj:true,note:i.t,did:d.t})}
