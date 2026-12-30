@@ -130,7 +130,7 @@ function onlineBox(){const on=isOnline();
     (on?'Đang online: lấy bản mới nhất từ mạng. Cập nhật xong có thể tắt.':'Đang offline: mở app không cần mạng. Bật để cập nhật bản mới.')+
     '</div></div><button class="switch" role="switch" aria-checked="'+on+'" data-online></button></div>'+
     (on?'<div class="row"><button class="btn" data-update>Kiểm tra cập nhật ngay</button></div>':'')+'</div>'}
-function rSettings(){let h='<h1 class="h-date">Cài đặt</h1>'+onlineBox()+'<details class="group"><summary class="row xs"><span class="grow">Tên 12 cấp</span>'+ic('ui-down','s')+'</summary>';
+function rSettings(){let h='<h1 class="h-date">Cài đặt</h1>'+cxKeyBox()+onlineBox()+'<details class="group"><summary class="row xs"><span class="grow">Tên 12 cấp</span>'+ic('ui-down','s')+'</summary>';
   D.cfg.names.forEach((t,i)=>h+='<div class="row"><div class="grow">Tên cấp '+(i+1)+'</div><input type="text" maxlength="20" value="'+esc(t)+'" data-name="'+i+'" style="width:150px"></div>');
   h+='</details><div class="group"><div class="row"><div class="grow">Giờ bắt đầu ngày mới</div><select data-day style="width:110px"><option value="0"'+(D.cfg.dayStart==0?' selected':'')+'>00:00</option><option value="3"'+(D.cfg.dayStart==3?' selected':'')+'>03:00</option></select></div>'+
   '<div class="row"><div class="grow">Giảm hiệu ứng</div>'+sw('reduce',D.cfg.reduce)+'</div></div><div class="group">'+

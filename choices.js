@@ -40,16 +40,8 @@ async function cxRun(state,mine){
   if(!cxKey()){cxAsk={prompt,state,mine};render();return}
   cxBusy=true;render();
   try{
-    let res;
-    for(const m of MODELS){
-      res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',
-        headers:{'Content-Type':'application/json','x-goog-api-key':cxKey()},
-        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}}),
-        signal:AbortSignal.timeout(30000)});
-      if(![404,429,503].includes(res.status))break}
-    if(!res.ok)throw new Error(res.status);
-    const j=await res.json();cxApply(j.candidates[0].content.parts.map(p=>p.text||'').join(''),state,mine)
-  }catch(e){toast('Không gọi được AI ('+e.message+'). Kiểm tra mạng và khóa API')}
+    const j=await cxCall(prompt);cxApply(j.candidates[0].content.parts.map(p=>p.text||'').join(''),state,mine)
+  }catch(e){toast(cxErr(e))}
   cxBusy=false;if(cur==='choices')render()}
 
 const cxChips=(f,names)=>Object.entries(f).map(([k,v])=>'<i class="cx-chip'+(v<0?' neg':'')+'">'+esc(cxName(k,names))+' '+(v>0?'+':'−')+Math.abs(v)+'</i>').join('');
@@ -77,9 +69,39 @@ function rChoices(){
     if(!p.locked){if(p.opts.length)h+='<div class="cx-line"><textarea id="cx-mine" rows="1" aria-label="Thêm lựa chọn" placeholder="Thêm lựa chọn khác…">'+esc(cxMine)+'</textarea><button class="btn" data-cx="mine">Thêm</button></div><button class="btn btn-primary cx-main" data-cx="lock">Bắt đầu làm</button>'}
     else h+='<p class="h-sub">Điểm sẽ được tính khi bạn kết thúc.</p><button class="btn btn-primary cx-main" data-cx="finish">Kết thúc</button>';
     h+='<button class="btn btn-ghost cx-main" data-cx="drop">Bỏ lượt này</button>'}
-  return h+'<details class="group"><summary class="row">Kết nối AI ('+(cxKey()?'đã có khóa':'chưa có khóa')+')</summary><div class="row"><input type="password" data-cx-key aria-label="Khóa Gemini API" placeholder="Dán khóa Gemini API" value="'+esc(cxKey())+'" style="width:100%"></div></details></div>'}
+  if(!cxKey()&&!cxAsk)h+='<button type="button" class="cx-more" data-tab="settings">Chưa có khóa AI. Thêm trong Cài đặt</button>';
+  return h+'</div>'}
+
+let cxMsg=''; /* kết quả kiểm tra khóa */
+const cxUrl=m=>'https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent';
+async function cxCall(prompt){
+  let res;
+  for(const m of MODELS){
+    res=await fetch(cxUrl(m),{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cxKey()},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}}),
+      signal:AbortSignal.timeout(60000)});
+    if(![404,429,503].includes(res.status))break}
+  if(!res.ok){let d='';try{d=(await res.json()).error.message}catch(_){}
+    const why={400:'Khóa không đúng hoặc yêu cầu bị từ chối',401:'Khóa không được chấp nhận. Hãy tạo khóa mới',403:'Khóa bị chặn hoặc chưa được phép dùng Gemini. Hãy tạo khóa mới',404:'Không tìm thấy mô hình AI',429:'Đã hết lượt miễn phí, hãy thử lại sau',503:'Máy chủ Google đang bận'}[res.status]||'Lỗi máy chủ';
+    throw new Error(why+' (mã '+res.status+(d?': '+d.slice(0,160):'')+')')}
+  return res.json()}
+const cxErr=e=>e.name==='TimeoutError'?'AI trả lời quá lâu, hãy thử lại':e.name==='TypeError'&&/fetch|load|network/i.test(e.message)?'Không có kết nối tới Google. Kiểm tra mạng':e.message;
+function cxKeyBox(){
+  return '<div class="cx-card cx-keybox"><span class="cx-q">Kết nối AI (Gemini)</span><span class="cx-lab">'+(cxKey()?'Đã lưu khóa trên máy này':'Chưa có khóa')+'</span>'+
+    '<input type="password" data-cx-key aria-label="Khóa Gemini API" placeholder="Dán khóa API vào đây" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(cxKey())+'">'+
+    '<button type="button" class="btn btn-ghost" data-cx="eye">Hiện / ẩn khóa</button><button type="button" class="btn btn-primary" data-cx="test">Lưu và kiểm tra</button>'+
+    (cxKey()?'<button type="button" class="btn btn-ghost" data-cx="forget">Xóa khóa</button>':'')+
+    (cxMsg?'<p class="cx-advice" role="status">'+esc(cxMsg)+'</p>':'')+
+    '<details><summary>Cách lấy khóa</summary><ol><li>Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> và đăng nhập Google.</li><li>Bấm “Create API key” để tạo khóa mới (khóa kiểu cũ có thể đã bị Google từ chối).</li><li>Sao chép, dán vào ô trên rồi bấm “Lưu và kiểm tra”.</li></ol><p>Khóa chỉ lưu trên máy này. Không gửi khóa cho người khác.</p></details></div>'}
+const cxSetKey=v=>{try{localStorage.setItem('tq_gkey',v.replace(/[\s"'\u200B]/g,''))}catch(_){toast('Máy không cho lưu khóa')}};
+async function cxTest(){
+  if(!cxKey()){cxMsg='Hãy dán khóa vào ô trước';render();return}
+  cxMsg='Đang kiểm tra…';render();
+  try{await cxCall('Chỉ trả về JSON: {"ok":true}');cxMsg='Kết nối thành công. AI đã sẵn sàng.'}catch(e){cxMsg=cxErr(e)}
+  if(cur==='settings')render()}
 
 document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.cxKey!==undefined){cxSetKey(t.value);cxMsg=''}
   if(t.id==='cx-state')cxState=t.value;if(t.id==='cx-mine')cxMine=t.value;if(t.dataset.cxItem!==undefined)cxList[+t.dataset.cxItem]=t.value;
   if(t.tagName==='TEXTAREA'&&t.closest('.cx-wrap')){t.style.height='auto';t.style.height=t.scrollHeight+3+'px'}});
 const cxFocus=i=>{const el=$('[data-cx-item="'+i+'"]');if(el)el.focus()};
@@ -87,8 +109,11 @@ document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||e.i
   e.preventDefault();const i=+t.dataset.cxItem+1;if(t.value.trim()&&cxList.length<8){cxList.splice(i,0,'');render();cxFocus(i)}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.cxOn!==undefined){D.pending.opts[+t.dataset.cxOn].on=t.checked;save()}
-  else if(t.dataset.cxKey!==undefined){try{localStorage.setItem('tq_gkey',t.value.trim())}catch(_){}render()}});
+});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;const a=b.dataset.cx,p=D.pending;
+  if(a==='eye'){const i=$('[data-cx-key]');i.type=i.type==='password'?'text':'password';return}
+  if(a==='test'){cxSetKey($('[data-cx-key]').value);cxTest();return}
+  if(a==='forget'){cxSetKey('');cxMsg='Đã xóa khóa';render();return}
   if(a==='more'){if(cxList.length>=8){toast('Tối đa 8 lựa chọn');return}cxList.push('');render();cxFocus(cxList.length-1);return}
   if(a==='del'){cxList.splice(+b.dataset.i,1);render();return}
   if(a==='suggest'){const m=cxList.map(t=>t.trim()).filter(Boolean);m.length?cxRun(cxState.trim(),m):toast('Hãy ghi ít nhất một lựa chọn');return}

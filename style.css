@@ -556,3 +556,8 @@ body.reduce-motion *,body.reduce-motion *::after{transition-duration:.01ms!impor
 @keyframes rRays{from{transform:scale(.3) rotate(0);opacity:0}25%{opacity:1}to{transform:scale(1.12) rotate(90deg)}}
 .lvfx .r-nova{transform-origin:42px 31px;animation:rNova 1.3s calc(3.55s + var(--i)*.4s) ease-out}
 @keyframes rNova{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(3)}}
+
+.cx-keybox{margin-bottom:var(--s4)}
+.cx-keybox input{width:100%;min-height:50px;font-size:16px}
+.cx-keybox .btn{width:100%;min-height:48px}
+.cx-keybox a{color:var(--p);overflow-wrap:anywhere}
