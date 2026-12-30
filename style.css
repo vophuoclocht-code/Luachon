@@ -561,3 +561,18 @@ body.reduce-motion *,body.reduce-motion *::after{transition-duration:.01ms!impor
 .cx-keybox input{width:100%;min-height:50px;font-size:16px}
 .cx-keybox .btn{width:100%;min-height:48px}
 .cx-keybox a{color:var(--p);overflow-wrap:anywhere}
+
+/* Lựa chọn: một phông chữ, cỡ đều, lề thẳng, chữ căn đều hai bên */
+.cx-wrap,.cx-wrap *{font-family:var(--sans)}
+.cx-wrap{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.cx-wrap>*{width:100%;margin:0!important;box-sizing:border-box}
+.cx-card{display:flex;flex-direction:column;gap:12px}
+.cx-wrap :is(p,b,small,.cx-q,.cx-lab,textarea){text-align:justify;hyphens:none}
+.cx-wrap :is(textarea,input:not([type=checkbox]),.btn,.cx-more,b,p,.cx-q){font-size:1rem;line-height:1.5}
+.cx-wrap :is(small,.cx-lab){font-size:.9rem;line-height:1.5}
+.cx-wrap .cx-h{font:700 1rem var(--sans)}
+.cx-wrap textarea{width:100%;box-sizing:border-box;padding:12px 14px}
+.cx-wrap :is(.btn,.cx-more){justify-content:center;text-align:center;min-height:50px}
+.cx-wrap .cx-line>.cx-del{width:44px}
+.cx-wrap .cx-opt{display:flex;gap:12px;padding:14px;box-sizing:border-box}
+.cx-wrap .cx-opt>span{display:flex;flex-direction:column;gap:4px}
