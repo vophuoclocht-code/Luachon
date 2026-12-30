@@ -437,7 +437,6 @@ input[type=date]{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid
 .cx-card{display:grid;gap:var(--s3);padding:var(--s4);background:var(--card);border-radius:var(--r-l);box-shadow:var(--sh-m)}
 .cx-q{font:600 1.15rem var(--serif)}
 .cx-wrap textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:var(--r-m);background:var(--bg);resize:vertical}
-#cx-state{min-height:140px;max-height:40vh;field-sizing:content}
 .cx-advice{padding:var(--s3) var(--s4);border-radius:var(--r-m);background:#f1e6ff;color:var(--p-deep)}
 .cx-opt{display:flex;gap:var(--s3);padding:var(--s4);background:var(--card);border:2px solid transparent;border-radius:var(--r-m);box-shadow:var(--sh-s);cursor:pointer}
 .cx-opt:has(input:checked){border-color:var(--p-light);background:#f6edff}
@@ -447,14 +446,21 @@ input[type=date]{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid
 .cx-chip{font:600 .8rem var(--sans);padding:3px 10px;border-radius:var(--r-pill);background:var(--gold-soft);color:#6b3d00}
 .cx-chip.neg{background:#fde2e4;color:#a11d26}
 .cx-chip.mine{background:var(--p);color:#fff}
-.cx-add{display:flex;gap:var(--s2);align-items:center}
 .cx-main{width:100%;min-height:50px}
 .cx-card .btn{width:100%;min-height:52px}
 .cx-opt{align-items:flex-start;overflow-wrap:anywhere}
 .cx-opt>span{flex:1;min-width:0}
 .cx-opt input{width:26px;height:26px;margin:0}
-.cx-add textarea{flex:1;min-width:0;min-height:48px;field-sizing:content}
-.cx-add .btn{flex:none;min-height:48px;padding:0 var(--s4)}
+.cx-line{display:flex;gap:var(--s2);align-items:flex-start}
+.cx-wrap .cx-line textarea{flex:1;min-width:0;min-height:50px;resize:none;overflow:hidden;field-sizing:content}
+.cx-line .btn{flex:none;width:auto;min-height:50px;padding:0 var(--s4)}
+.cx-del{flex:none;height:50px;font-size:1.5rem;color:var(--ink2)}
+.cx-more{border:1.5px dashed var(--p-light);border-radius:var(--r-m);color:var(--p);font-weight:600;min-height:48px}
+.cx-lab{font-size:.9rem;color:var(--ink2);margin-top:var(--s2)}
+.cx-h{font:600 1rem var(--serif);margin:var(--s2) 0 0!important}
+.cx-sum{flex:none;font:700 1.35rem var(--sans);font-style:normal;color:var(--p);text-align:center;min-width:40px}
+.cx-sum small{font-weight:400;font-size:.7rem}
+.cx-sum.neg{color:#a11d26}
 @media (max-width:480px){
   #screen-choices{padding-left:var(--s3);padding-right:var(--s3)}
   .cx-card{border-radius:var(--r-m)}

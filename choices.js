@@ -9,25 +9,35 @@ const MODELS=['gemini-3.8-flash','gemini-3.5-flash-lite'];
 let cxState='',cxMine='',cxBusy=false,cxAsk=null; /* cxAsk: câu hỏi chờ dán trả lời (khi không có khóa API) */
 const cxKey=()=>{try{return localStorage.getItem('tq_gkey')||''}catch(e){return''}};
 
+let cxList=['']; /* các lựa chọn bạn đang gõ, trước khi gửi AI */
+const cxNorm=t=>String(t).trim().toLowerCase().replace(/[\s.]+/g,' ').trim();
 function cxPrompt(state,mine){
-  const p=D.pending,hs=cxHabits();
-  return 'Bạn là người đồng hành giúp tôi ra quyết định. Trả lời bằng tiếng Việt.\nTrạng thái của tôi: '+state+
-  (mine?'\nCác lựa chọn đang có: '+JSON.stringify(p.opts.map(o=>({t:o.t,fx:cxByName(o.fx)})))+'\nLựa chọn của riêng tôi: '+mine+'\nHãy thêm nó vào danh sách với mine=true, chấm điểm công bằng và cân chỉnh các lựa chọn khác cho phù hợp. Giữ nguyên câu chữ các lựa chọn cũ nếu không cần đổi.':'\nĐưa ra 3-4 lựa chọn cụ thể, làm được trong hôm nay.')+
-  (hs.length?'\nThói quen của tôi: '+JSON.stringify(hs.map(h=>({ten:h.name,moTa:h.desc||''})))+'. Trong fx, chỉ dùng đúng tên thói quen ở trên (0-3 thói quen thật sự liên quan, không liên quan thì để {}). Điểm là số nguyên từ -3 đến 3; lựa chọn né tránh thì bị trừ.':'\nTôi chưa có thói quen nào, để fx là {}.')+' Nếu trạng thái cho thấy tôi có thể gặp nguy hiểm hoặc muốn tự làm hại mình, đừng chấm điểm: để options rỗng và khuyên tôi tìm người giúp ngay (cấp cứu 115).'+
-  '\nChỉ trả về JSON: {"advice":"1-2 câu","options":[{"t":"việc cần làm","why":"lý do ngắn","mine":false,"fx":{"tên thói quen":1}}]}'}
+  const hs=cxHabits(),p=D.pending,old=p?p.opts.filter(o=>!o.mine).map(o=>o.t):[];
+  return 'Bạn là người đồng hành giúp tôi ra quyết định. Trả lời bằng tiếng Việt.'+(state?'\nTrạng thái của tôi: '+state:'')+
+  '\nCác lựa chọn do TÔI đưa ra: '+JSON.stringify(mine)+
+  '\nViệc của bạn: (1) chấm điểm từng lựa chọn của tôi, giữ nguyên câu chữ và thứ tự, mine=true; (2) gợi ý thêm 2-3 lựa chọn KHÁC, cụ thể, làm được trong hôm nay, mine=false.'+
+  (old.length?' Các gợi ý trước đó, giữ lại nếu còn phù hợp: '+JSON.stringify(old)+'.':'')+
+  (hs.length?'\nThói quen của tôi: '+JSON.stringify(hs.map(h=>({ten:h.name,moTa:h.desc||''})))+'. Trong fx, chỉ dùng đúng tên thói quen ở trên (0-3 thói quen thật sự liên quan, không liên quan thì để {}). Điểm là số nguyên từ -3 đến 3; lựa chọn né tránh thì bị trừ.':'\nTôi chưa có thói quen nào, để fx là {}.')+
+  ' Nếu nội dung cho thấy tôi có thể gặp nguy hiểm hoặc muốn tự làm hại mình, đừng chấm điểm: để options rỗng và khuyên tôi tìm người giúp ngay (cấp cứu 115).'+
+  '\nChỉ trả về JSON: {"advice":"1-2 câu","options":[{"t":"việc cần làm","why":"nhận xét ngắn","mine":true,"fx":{"tên thói quen":1}}]}'}
 
-function cxApply(text,state){
+function cxApply(text,state,mine){
   let o;try{o=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))}catch(e){toast('Câu trả lời không đúng định dạng');return false}
   if(!o||!Array.isArray(o.options)){toast('Câu trả lời thiếu lựa chọn');return false}
-  const old=D.pending?D.pending.opts:[];
-  D.pending={state,advice:String(o.advice||''),locked:false,opts:o.options.filter(x=>x&&x.t).slice(0,8).map(x=>{
-    const fx={};for(const h of cxHabits()){const v=Math.max(-3,Math.min(3,Math.round(+(x.fx||{})[h.name])||0));if(v)fx[h.id]=v}
-    return{t:String(x.t),why:String(x.why||''),mine:!!x.mine,fx,on:!!x.mine||old.some(y=>y.on&&y.t===x.t)}})};
-  cxAsk=null;cxMine='';save();return true}
+  const old=D.pending?D.pending.opts:[],all=o.options.filter(x=>x&&x.t);
+  const make=(x,t,isMine)=>{const fx={};for(const h of cxHabits()){const v=Math.max(-3,Math.min(3,Math.round(+(x.fx||{})[h.name])||0));if(v)fx[h.id]=v}
+    return{t,why:String(x.why||''),mine:isMine,fx,on:old.some(y=>y.on&&y.t===t)}};
+  let opts=[];
+  if(all.length){ /* rỗng = AI cảnh báo an toàn, chỉ hiện lời khuyên */
+    const marked=all.filter(x=>x.mine),used=new Set();
+    const own=mine.map((t,i)=>{const x=all.find(y=>cxNorm(y.t)===cxNorm(t))||marked[i]||{};used.add(x);return make(x,t,true)});
+    opts=own.concat(all.filter(x=>!used.has(x)&&!x.mine).slice(0,4).map(x=>make(x,String(x.t),false)))}
+  D.pending={state,advice:String(o.advice||''),locked:false,opts};
+  cxAsk=null;cxMine='';cxList=[''];cxState='';save();return true}
 
 async function cxRun(state,mine){
   const prompt=cxPrompt(state,mine);
-  if(!cxKey()){cxAsk={prompt,state};render();return}
+  if(!cxKey()){cxAsk={prompt,state,mine};render();return}
   cxBusy=true;render();
   try{
     let res;
@@ -38,35 +48,53 @@ async function cxRun(state,mine){
         signal:AbortSignal.timeout(30000)});
       if(![404,429,503].includes(res.status))break}
     if(!res.ok)throw new Error(res.status);
-    const j=await res.json();cxApply(j.candidates[0].content.parts.map(p=>p.text||'').join(''),state)
+    const j=await res.json();cxApply(j.candidates[0].content.parts.map(p=>p.text||'').join(''),state,mine)
   }catch(e){toast('Không gọi được AI ('+e.message+'). Kiểm tra mạng và khóa API')}
   cxBusy=false;if(cur==='choices')render()}
 
 const cxChips=(f,names)=>Object.entries(f).map(([k,v])=>'<i class="cx-chip'+(v<0?' neg':'')+'">'+esc(cxName(k,names))+' '+(v>0?'+':'−')+Math.abs(v)+'</i>').join('');
+function cxOpt(o,i,locked){
+  const sum=Object.values(o.fx).reduce((a,v)=>a+v,0),has=cxHabits().length||Object.keys(o.fx).length;
+  return '<label class="cx-opt">'+(locked?'':'<input type="checkbox" data-cx-on="'+i+'"'+(o.on?' checked':'')+'>')+'<span><b>'+esc(o.t)+'</b>'+(o.why?'<small>'+esc(o.why)+'</small>':'')+'<span class="cx-chips">'+cxChips(o.fx)+'</span></span>'+
+    (has?'<em class="cx-sum'+(sum<0?' neg':'')+'">'+(sum>0?'+':sum<0?'−':'')+Math.abs(sum)+'<small>điểm</small></em>':'')+'</label>'}
+function cxForm(){
+  return '<div class="cx-card"><span class="cx-q">Bạn đang cân nhắc gì?</span>'+
+    cxList.map((t,i)=>'<div class="cx-line"><textarea rows="1" data-cx-item="'+i+'" enterkeyhint="next" aria-label="Lựa chọn '+(i+1)+'" placeholder="Lựa chọn '+(i+1)+'">'+esc(t)+'</textarea>'+(cxList.length>1?'<button type="button" class="cx-del" data-cx="del" data-i="'+i+'" aria-label="Xóa lựa chọn '+(i+1)+'">×</button>':'')+'</div>').join('')+
+    '<button type="button" class="cx-more" data-cx="more">+ Thêm lựa chọn</button>'+
+    '<label class="cx-lab" for="cx-state">Bạn đang thế nào? (không bắt buộc)</label><textarea id="cx-state" rows="2">'+esc(cxState)+'</textarea>'+
+    '<button class="btn btn-primary" data-cx="suggest">Chấm điểm và gợi ý thêm</button></div>'}
 function rChoices(){
   const p=D.pending;
   let h='<div class="cx-wrap"><h1 class="h-date">Lựa chọn</h1>';
-  if(cxBusy)return h+'<div class="empty">AI đang suy nghĩ…</div></div>';
-  if(cxAsk)h+='<div class="cx-card"><button class="btn" data-cx="copy">1. Sao chép câu hỏi gửi AI</button><textarea id="cx-paste" rows="4" aria-label="Câu trả lời của AI" placeholder="2. Dán câu trả lời của AI vào đây"></textarea><button class="btn btn-primary" data-cx="paste">Dùng câu trả lời</button><button class="btn btn-ghost" data-cx="back">Hủy</button></div>';
-  else if(!p)h+='<div class="cx-card"><label class="cx-q" for="cx-state">Bạn đang thế nào?</label><textarea id="cx-state" rows="4" placeholder="Kể ngắn gọn điều bạn đang nghĩ…">'+esc(cxState)+'</textarea><button class="btn btn-primary" data-cx="suggest">Gợi ý cho tôi</button></div>';
+  if(cxBusy)return h+'<div class="empty">AI đang chấm điểm…</div></div>';
+  if(cxAsk)h+='<div class="cx-card"><button class="btn" data-cx="copy">1. Sao chép câu hỏi gửi AI</button><textarea id="cx-paste" rows="4" aria-label="Câu trả lời của AI" placeholder="2. Dán câu trả lời của AI vào đây"></textarea><button class="btn btn-primary" data-cx="paste">Dùng câu trả lời</button><button class="btn btn-ghost" data-cx="back">Quay lại</button></div>';
+  else if(!p)h+=cxForm();
   else{
-    h+='<p class="h-sub">'+esc(p.state)+'</p>'+(p.advice?'<p class="cx-advice">'+esc(p.advice)+'</p>':'');
-    p.opts.forEach((o,i)=>{if(p.locked&&!o.on)return;
-      h+='<label class="cx-opt">'+(p.locked?'':'<input type="checkbox" data-cx-on="'+i+'"'+(o.on?' checked':'')+'>')+'<span><b>'+esc(o.t)+'</b>'+(o.why?'<small>'+esc(o.why)+'</small>':'')+'<span class="cx-chips">'+(o.mine?'<i class="cx-chip mine">Của bạn</i>':'')+cxChips(o.fx)+'</span></span></label>'});
-    if(!p.locked){if(p.opts.length)h+='<div class="cx-add"><textarea id="cx-mine" rows="1" aria-label="Lựa chọn của riêng bạn" placeholder="Lựa chọn của riêng bạn…">'+esc(cxMine)+'</textarea><button class="btn" data-cx="mine">Thêm</button></div><button class="btn btn-primary cx-main" data-cx="lock">Bắt đầu làm</button>'}
+    h+=(p.state?'<p class="h-sub">'+esc(p.state)+'</p>':'')+(p.advice?'<p class="cx-advice">'+esc(p.advice)+'</p>':'');
+    if(p.opts.length&&!cxHabits().length)h+='<p class="h-sub">Chưa có điểm vì bạn chưa có thói quen nào. Hãy thêm ở mục Quản lý.</p>';
+    const list=(mine,title)=>{const r=p.opts.map((o,i)=>!!o.mine===mine&&(!p.locked||o.on)?cxOpt(o,i,p.locked):'').join('');return r?'<h2 class="cx-h">'+title+'</h2>'+r:''};
+    h+=list(true,'Lựa chọn của bạn')+list(false,'AI gợi ý thêm');
+    if(!p.locked){if(p.opts.length)h+='<div class="cx-line"><textarea id="cx-mine" rows="1" aria-label="Thêm lựa chọn" placeholder="Thêm lựa chọn khác…">'+esc(cxMine)+'</textarea><button class="btn" data-cx="mine">Thêm</button></div><button class="btn btn-primary cx-main" data-cx="lock">Bắt đầu làm</button>'}
     else h+='<p class="h-sub">Điểm sẽ được tính khi bạn kết thúc.</p><button class="btn btn-primary cx-main" data-cx="finish">Kết thúc</button>';
     h+='<button class="btn btn-ghost cx-main" data-cx="drop">Bỏ lượt này</button>'}
   return h+'<details class="group"><summary class="row">Kết nối AI ('+(cxKey()?'đã có khóa':'chưa có khóa')+')</summary><div class="row"><input type="password" data-cx-key aria-label="Khóa Gemini API" placeholder="Dán khóa Gemini API" value="'+esc(cxKey())+'" style="width:100%"></div></details></div>'}
 
-document.addEventListener('input',e=>{if(e.target.id==='cx-state')cxState=e.target.value;if(e.target.id==='cx-mine')cxMine=e.target.value});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='cx-state')cxState=t.value;if(t.id==='cx-mine')cxMine=t.value;if(t.dataset.cxItem!==undefined)cxList[+t.dataset.cxItem]=t.value;
+  if(t.tagName==='TEXTAREA'&&t.closest('.cx-wrap')){t.style.height='auto';t.style.height=t.scrollHeight+3+'px'}});
+const cxFocus=i=>{const el=$('[data-cx-item="'+i+'"]');if(el)el.focus()};
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||e.isComposing||t.dataset.cxItem===undefined)return;
+  e.preventDefault();const i=+t.dataset.cxItem+1;if(t.value.trim()&&cxList.length<8){cxList.splice(i,0,'');render();cxFocus(i)}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.cxOn!==undefined){D.pending.opts[+t.dataset.cxOn].on=t.checked;save()}
   else if(t.dataset.cxKey!==undefined){try{localStorage.setItem('tq_gkey',t.value.trim())}catch(_){}render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;const a=b.dataset.cx,p=D.pending;
-  if(a==='suggest'){cxState.trim()?cxRun(cxState.trim()):toast('Hãy nhập trạng thái');return}
-  if(a==='mine'){cxMine.trim()?cxRun(p.state,cxMine.trim()):toast('Hãy nhập lựa chọn của bạn');return}
+  if(a==='more'){if(cxList.length>=8){toast('Tối đa 8 lựa chọn');return}cxList.push('');render();cxFocus(cxList.length-1);return}
+  if(a==='del'){cxList.splice(+b.dataset.i,1);render();return}
+  if(a==='suggest'){const m=cxList.map(t=>t.trim()).filter(Boolean);m.length?cxRun(cxState.trim(),m):toast('Hãy ghi ít nhất một lựa chọn');return}
+  if(a==='mine'){const t=cxMine.trim();t?cxRun(p.state,p.opts.filter(o=>o.mine).map(o=>o.t).concat(t)):toast('Hãy nhập lựa chọn của bạn');return}
   if(a==='copy'){navigator.clipboard.writeText(cxAsk.prompt).then(()=>toast('Đã sao chép'),()=>toast('Không sao chép được'));return}
-  if(a==='paste'){if(!cxApply($('#cx-paste').value,cxAsk.state))return}
+  if(a==='paste'){if(!cxApply($('#cx-paste').value,cxAsk.state,cxAsk.mine))return}
   else if(a==='back')cxAsk=null;
   else if(a==='lock'){if(!p.opts.some(o=>o.on)){toast('Hãy chọn ít nhất một việc');return}p.locked=true}
   else if(a==='drop'){D.pending=null;cxState=''}
