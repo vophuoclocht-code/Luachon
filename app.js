@@ -145,7 +145,8 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 /* ===== Thăng cấp toàn màn hình ===== */
 const lvSnap=ids=>ids.map(id=>D.habits.find(h=>h.id===id)).filter(Boolean).map(h=>{const s=stat(h);return{h,lv:s.lv,stars:s.stars}});
 let fxN=0;
-const orbY=lv=>{const L=lv-1,r=4.2+[1,1,1,1,4,5][L]*.5;return L>5?31:L<=1?50+r:L<=3?50-r:[34,31][L-4]}; /* trùng vị trí trong badge() */
+/* vị trí và cỡ quả cầu / ngôi sao của từng cấp, trùng với badge() */
+const orbAt=lv=>{const L=lv-1;if(L>5)return{y:31,r:[11,11,11,12,13,16][L-6]};const r=4.2+[1,1,1,1,4,5][L]*.5;return{y:L<=1?50+r:L<=3?50-r:[34,31][L-4],r}};
 const fxBadge=lv=>{const u='fx'+(++fxN);return badge(lv).replace(/(id="|url\(#)(bd[kwg])/g,'$1'+u+'$2')}; /* id riêng để gradient không đụng thẻ đang ẩn */
 /* So sánh trước/sau, chiếu lần lượt từng thói quen vừa lên cấp, xong mới gọi then() */
 function levelFx(before,then){
@@ -155,18 +156,46 @@ function showLevel(b,a,done){
   const nm=D.cfg.names,still=D.cfg.reduce||matchMedia('(prefers-reduced-motion:reduce)').matches,up=a.lv>b.lv,c=lvCol(a.lv-1),o=document.createElement('div');
   o.className='lvfx'+(still?' still':'');o.setAttribute('role','alertdialog');o.setAttribute('aria-label','Thăng cấp '+b.h.name+': '+nm[a.lv-1]);o.tabIndex=-1;
   o.style.cssText='--n0:'+c[0]+';--n1:'+c[1];
-  const sparks=still?'':Array.from({length:18},(_,i)=>'<b style="left:'+(6+(i*37)%89)+'%;--d:'+(1.5+(i%6)*.2).toFixed(2)+'s;--s:'+(6+i%4*3)+'px"></b>').join('');
-  /* quả cầu / ngôi sao luôn bay từ dưới lên đúng vị trí của cấp mới, kéo theo đuôi sáng */
-  const y=orbY(a.lv),fly=Math.max(24,orbY(b.lv)-y),label=nm[a.lv-1]+(a.stars?' ★'+a.stars:'');
-  const tail='<g class="tail">'+[1,2,3,4].map(i=>'<circle cx="42" cy="'+(y+6+i*5)+'" r="'+(2.6-i*.45)+'" fill="#ffe08a" opacity="'+(1-i*.18)+'"/>').join('')+'</g>';
-  o.innerHTML='<div class="lvfx-wash"></div>'+sparks+
-    '<div class="lvfx-mid"><p class="lvfx-habit">'+esc(b.h.name)+'</p>'+
-    '<div class="lvfx-stage" style="--fly:'+fly+'px"><i></i><i></i><i></i><div class="lvfx-glow"></div>'+
-    '<div class="lvfx-badge"><div class="old">'+fxBadge(b.lv)+'<span>'+esc(nm[b.lv-1])+'</span></div><div class="new">'+fxBadge(a.lv).replace('<g class="hero">','<g class="hero">'+tail)+'<span>'+esc(label)+'</span></div></div></div></div>'+
+  const sparks=still?'':Array.from({length:18},(_,i)=>'<b style="left:'+(6+(i*37)%89)+'%;--d:'+(3.5+(i%6)*.2).toFixed(2)+'s;--s:'+(6+i%4*3)+'px"></b>').join('');
+  /* Trình tự: cảnh giới cũ → quả cầu / sao của cấp cũ từ từ đi lên (ít nhất 18 đơn vị) → đến nơi mới đổi sang cảnh giới mới */
+  const p=orbAt(b.lv),q=orbAt(a.lv),from=Math.max(p.y,q.y+18)-p.y,to=q.y-p.y,label=nm[a.lv-1]+(a.stars?' ★'+a.stars:'');
+  const tail='<g class="tail">'+[1,2,3,4].map(i=>'<circle cx="42" cy="'+(p.y+p.r+i*4)+'" r="'+(2.4-i*.4)+'" fill="#ffe08a" opacity="'+(1-i*.18)+'"/>').join('')+'</g>';
+  const rise='<g class="hero" style="--from:'+from+'px;--to:'+to+'px;--sc:'+(q.r/p.r).toFixed(2)+';transform-origin:42px '+p.y+'px">';
+  /* cảnh có nước: đường chân trời luôn ở cùng một độ cao; cảnh trời sao: ngôi sao ở giữa màn hình */
+  const water=a.lv<=5,ay=water?40:31;
+  o.style.setProperty('--top',water?'55%':'50%');o.style.setProperty('--k',((42-ay)/84).toFixed(4));o.style.setProperty('--f',((q.y-ay)/84).toFixed(4));
+  o.innerHTML='<div class="lvfx-scene">'+
+    '<div class="old">'+fxBadge(b.lv).replace('<g class="hero">',rise+tail)+'<span>'+esc(nm[b.lv-1])+'</span></div><div class="new">'+fxBadge(a.lv)+'<span>'+esc(label)+'</span></div></div>'+
+    '<div class="lvfx-focus"><div class="lvfx-glow"></div><i></i><i></i><i></i></div>'+sparks+
+    '<p class="lvfx-habit'+([...b.h.name].length>14?' long':'')+'">'+esc(b.h.name)+'</p>'+
     '<p class="lvfx-hint">Chạm để tiếp tục</p>';
-  document.body.appendChild(o);o.focus();if(navigator.vibrate)navigator.vibrate([20,60,30,900,80]);
+  document.body.appendChild(o);o.focus();o.querySelectorAll('.lvfx-scene svg').forEach(fullScene);if(!still)realmFx(o.querySelector('.new svg'),a.lv);if(navigator.vibrate)navigator.vibrate([20,3450,60,60,90]);
   const born=Date.now();let closed=false;
   const close=()=>{if(closed)return;closed=true;clearTimeout(t);o.classList.add('out');setTimeout(()=>{o.remove();done()},still?0:260)};
-  const t=setTimeout(close,still?2500:5400);
+  const t=setTimeout(close,still?2500:7200);
   o.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-born>700)close()});
   o.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Enter')close()})}
+
+/* Hiệu ứng riêng của từng cảnh giới, chạy trên huy hiệu mới khi quả cầu / sao vừa đến nơi */
+function realmFx(svg,lv){
+  const add=(el,cls,i,css)=>{el.classList.add(cls);el.style.cssText+=';--i:'+i+';'+(css||'')};
+  const make=(tag,at)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in at)e.setAttribute(k,at[k]);svg.appendChild(e);return e};
+  svg.querySelectorAll('ellipse').forEach((e,i)=>add(e,'r-wave',i)); /* cấp 2-5: sóng lan từng vòng */
+  svg.querySelectorAll('.hero circle[fill="#ffd24d"]').forEach((e,i)=>add(e,'r-pop',i)); /* cấp 5-6: đuôi sáng */
+  if(lv===3||lv===5)for(let i=0;i<10;i++){const s=i%2?1:-1,d=4+(i>>1)*5; /* phá mặt nước / cất cánh: nước bắn lên */
+    add(make('circle',{cx:42,cy:50,r:1.7-(i>>1)*.2,fill:'#fff0c9',opacity:0}),'r-drop',i,'--x:'+s*d+'px;--y:-'+(22-(i>>1)*3)+'px')}
+  if(lv===6)for(let i=0;i<7;i++)add(make('path',{d:'M'+[10,20,28,56,64,74,48][i]+' '+(8+i*17%40)+'v11',stroke:'#fff6c9','stroke-width':.9,'stroke-linecap':'round',opacity:0}),'r-wind',i); /* cấp 6: gió lướt */
+  if(lv===7){const h=svg.querySelectorAll('.hero path');h.forEach(e=>add(e,'r-born',0));svg.querySelectorAll(':scope>circle').forEach(e=>add(e,'r-halo',0))} /* hóa sao */
+  svg.querySelectorAll(':scope>path[fill="#fff6c9"]').forEach((e,i)=>{ /* cấp 8-9: sao thắp dần; cấp 10-11: sao bay vào trận */
+    if(lv<10)add(e,'r-lit',i);else{const b=e.getBBox(),f=lv===10?.9:lv===11?.29:0;add(e,f?'r-gather':'r-lit',i,'--x:'+((b.x+b.width/2-42)*f).toFixed(1)+'px;--y:'+((b.y+b.height/2-31)*f).toFixed(1)+'px')}});
+  if(lv===10||lv===11)svg.querySelectorAll(':scope>circle[stroke]').forEach(e=>{e.setAttribute('pathLength',100);add(e,'r-draw',0)});
+  if(lv===12){svg.querySelectorAll('.hero path[stroke]').forEach(e=>add(e,'r-rays',0)); /* cấp 12: hào quang bùng và xoay */
+    for(let i=0;i<3;i++)add(make('circle',{cx:42,cy:31,r:16,fill:'none',stroke:'#fff0b3','stroke-width':1,opacity:0}),'r-nova',i)}
+}
+
+/* Kéo trời và nước của huy hiệu ra kín màn hình (màu chuyển vẫn giữ đúng chỗ) */
+function fullScene(svg){
+  const split=svg.querySelectorAll(':scope>rect').length>1;
+  svg.querySelectorAll('linearGradient').forEach((g,i)=>{g.setAttribute('gradientUnits','userSpaceOnUse');g.setAttribute('y1',i?40:0);g.setAttribute('y2',i?84:split?40:84)});
+  svg.querySelectorAll(':scope>rect').forEach(r=>{const water=r.getAttribute('y')==='40';
+    r.setAttribute('x',-600);r.setAttribute('width',1284);r.setAttribute('y',water?40:-600);r.setAttribute('height',water?644:split?640:1284)})}

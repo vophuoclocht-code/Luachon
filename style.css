@@ -487,33 +487,56 @@ body.reduce-motion *,body.reduce-motion *::after{transition-duration:.01ms!impor
 .lvfx{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:hidden;color:#fff;text-align:center;background:#160536;outline:0;touch-action:none;cursor:pointer;animation:fxIn .3s ease-out}
 .lvfx.out{animation:fxOut .26s ease-in forwards}
 @keyframes fxIn{from{opacity:0}}@keyframes fxOut{to{opacity:0}}
-.lvfx-wash{position:absolute;left:50%;top:46%;width:240vmax;height:240vmax;margin:-120vmax;border-radius:50%;background:radial-gradient(circle,var(--n1) 0,var(--n0) 18%,#2a0a62 48%);animation:fxWash .9s 1.35s cubic-bezier(.2,.7,.2,1) both}
+.lvfx-wash{position:absolute;left:50%;top:46%;width:240vmax;height:240vmax;margin:-120vmax;border-radius:50%;background:radial-gradient(circle,var(--n1) 0,var(--n0) 18%,#2a0a62 48%);animation:fxWash .9s 3.5s cubic-bezier(.2,.7,.2,1) both}
 @keyframes fxWash{from{opacity:0;transform:scale(.05)}}
 .lvfx{font-family:var(--sans)}
-.lvfx-mid{display:flex;flex-direction:column;align-items:center;gap:56px;width:100%;padding:24px}
-.lvfx-habit{position:relative;z-index:2;margin:0;max-width:100%;font:800 2.6rem/1.3 var(--sans);text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 3px 16px rgba(20,0,60,.6);animation:fxUp .5s .2s both}
-.lvfx-stage{position:relative;width:240px;height:240px;flex:none}
-.lvfx-stage>i{position:absolute;inset:0;border:3px solid #ffd24d;border-radius:50%;opacity:0;animation:fxRip 1.5s .25s ease-out 2}
-.lvfx-stage>i:nth-child(2){animation-delay:.6s}.lvfx-stage>i:nth-child(3){animation-delay:.95s}
-@keyframes fxRip{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.7);opacity:0}}
-.lvfx-glow{position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,#fff6c9 0,rgba(255,210,77,.55) 30%,transparent 68%);animation:fxGlow 1.4s .9s ease-out both}
-@keyframes fxGlow{0%{opacity:0;transform:scale(.5)}40%{opacity:1;transform:scale(1.2)}100%{opacity:.5;transform:scale(1)}}
-.lvfx-badge{position:absolute;inset:0;animation:fxCharge 2.1s both}
-@keyframes fxCharge{0%{transform:scale(.6)}18%{transform:scale(1)}62%{transform:scale(.88);animation-timing-function:cubic-bezier(.2,1.6,.4,1)}100%{transform:scale(1)}}
-.lvfx-badge>div{position:absolute;inset:0;overflow:hidden;border-radius:44px;border:3px solid rgba(255,255,255,.8);background:#4a1d9a;box-shadow:0 18px 50px rgba(10,0,40,.55)}
-.lvfx-badge svg{display:block;width:100%;height:100%}
-.lvfx-badge span{position:absolute;left:0;right:0;bottom:0;padding:30px 8px 14px;font:700 1.6rem/1.4 var(--sans);color:#fff3b0;text-shadow:0 2px 6px rgba(20,0,60,.8);background:linear-gradient(transparent,rgba(35,10,90,.75) 60%)}
-.lvfx-badge .old{animation:fxOut .35s 1.35s both}
-.lvfx-badge .new{animation:fxIn .35s 1.35s both}
+.lvfx{--w:min(100vw,62vh,560px)}
+.lvfx-scene,.lvfx-scene>div{position:absolute;inset:0}
+.lvfx-scene svg{position:absolute;left:50%;top:var(--top);width:var(--w);height:var(--w);margin:calc(var(--w)/-2) 0 0 calc(var(--w)/-2);overflow:visible;translate:0 calc(var(--w)*var(--k))}
+.lvfx-scene span{position:absolute;left:0;right:0;bottom:calc(13% + env(safe-area-inset-bottom));padding:0 20px;font:800 2.5rem/1.35 var(--sans);color:#fff3b0;text-shadow:0 3px 18px rgba(20,0,60,.85)}
+.lvfx-scene .old{animation:fxOut .5s 3.6s both}
+.lvfx-scene .new{animation:fxIn .4s 3.5s both}
+.lvfx-habit{position:absolute;left:0;right:0;top:calc(11% + env(safe-area-inset-top));margin:0;padding:0 20px;font:800 3.4rem/1.3 var(--sans);text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 3px 18px rgba(20,0,60,.85);animation:fxUp .5s .2s both}
+.lvfx-habit.long{font-size:2.4rem}
+/* tâm sáng và sóng vàng đặt đúng chỗ quả cầu / sao đến */
+.lvfx-focus{position:absolute;left:50%;top:var(--top);translate:0 calc(var(--w)*var(--f));width:0;height:0;pointer-events:none}
+.lvfx-focus>*{position:absolute;left:calc(var(--w)/-4);top:calc(var(--w)/-4);width:calc(var(--w)/2);height:calc(var(--w)/2);border-radius:50%;opacity:0}
+.lvfx-focus>i{border:3px solid #ffd24d;animation:fxRip 1.6s 3.5s ease-out}
+.lvfx-focus>i:nth-of-type(2){animation-delay:3.75s}.lvfx-focus>i:nth-of-type(3){animation-delay:4s}
+@keyframes fxRip{0%{transform:scale(.3);opacity:.85}100%{transform:scale(2.6);opacity:0}}
+.lvfx-focus>.lvfx-glow{background:radial-gradient(circle,#fff6c9 0,rgba(255,210,77,.5) 30%,transparent 68%);animation:fxGlow 1.6s 3.35s ease-out}
+@keyframes fxGlow{0%{opacity:0;transform:scale(.5)}35%{opacity:.9;transform:scale(2)}100%{opacity:0;transform:scale(2.4)}}
 /* quả cầu / ngôi sao bay lên rồi lơ lửng */
-.lvfx .new .hero{animation:fxFly 1.8s 1.5s cubic-bezier(.3,.1,.2,1) both,fxFloat 1.6s 3.3s ease-in-out infinite}
-@keyframes fxFly{from{transform:translateY(var(--fly))}}
+.lvfx .old .hero{animation:fxRise 2.8s .7s cubic-bezier(.45,.05,.35,1) both}
+@keyframes fxRise{from{transform:translateY(var(--from))}to{transform:translateY(var(--to)) scale(var(--sc))}}
+.lvfx .new .hero{animation:fxFloat 1.6s 3.9s ease-in-out infinite}
 @keyframes fxFloat{50%{transform:translateY(-1.6px)}}
-.lvfx .tail{animation:fxOut .6s 3s both}
-.lvfx-hint{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));margin:0;font-size:.9rem;opacity:.75;animation:fxIn .5s 3s backwards}
+.lvfx .tail{animation:fxIn .4s .7s both}
+.lvfx-hint{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));margin:0;font-size:.9rem;text-shadow:0 1px 6px rgba(20,0,60,.9);animation:fxIn .5s 4.6s backwards}
 @keyframes fxUp{from{opacity:0;transform:translateY(16px)}}
 .lvfx>b{position:absolute;bottom:18%;width:var(--s);height:var(--s);background:var(--grad-gold);opacity:0;transform:rotate(45deg);animation:fxSpark 2.2s var(--d) ease-out}
 @keyframes fxSpark{0%{opacity:0;transform:translateY(0) rotate(45deg)}20%{opacity:1}100%{opacity:0;transform:translateY(-55vh) rotate(225deg)}}
 .lvfx.still *{animation-delay:0s!important}
 .lvfx.still .tail{display:none}.lvfx.still .hero{animation:none}
-@media (max-height:620px){.lvfx-mid{gap:24px}.lvfx-habit{font-size:2rem}.lvfx-stage{width:180px;height:180px}}
+@media (max-height:620px){.lvfx-habit,.lvfx-habit.long{font-size:2rem;top:5%}.lvfx-scene span{font-size:1.8rem;bottom:11%}}
+
+/* ===== v27: hiệu ứng riêng từng cảnh giới (bắt đầu lúc 3.6s) ===== */
+.lvfx .r-wave{transform-origin:42px 50px;animation:rWave .9s calc(3.6s + var(--i)*.18s) ease-out both}
+@keyframes rWave{from{transform:scale(.05);opacity:0}30%{opacity:1}}
+.lvfx .r-pop,.lvfx .r-lit{transform-box:fill-box;transform-origin:center;animation:rPop .55s calc(3.7s + var(--i)*.2s) cubic-bezier(.2,1.8,.4,1) both}
+@keyframes rPop{from{transform:scale(0);opacity:0}}
+.lvfx .r-drop{animation:rDrop 1s calc(3.5s + var(--i)*.03s) ease-out}
+@keyframes rDrop{0%{opacity:1}55%{opacity:1;transform:translate(var(--x),var(--y))}100%{opacity:0;transform:translate(calc(var(--x)*1.5),4px)}}
+.lvfx .r-wind{animation:rWind .9s calc(3.5s + var(--i)*.14s) ease-in 2}
+@keyframes rWind{0%{opacity:0;transform:translateY(-12px)}40%{opacity:.85}100%{opacity:0;transform:translateY(38px)}}
+.lvfx .r-born{transform-box:fill-box;transform-origin:center;animation:rBorn 1.3s 3.5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes rBorn{from{transform:scale(.2) rotate(-270deg)}}
+.lvfx .r-halo{transform-origin:42px 31px;animation:rWave 1s 4s ease-out both}
+.lvfx .r-gather{animation:rGather 1.3s calc(3.6s + var(--i)*.09s) cubic-bezier(.2,.8,.2,1) both}
+@keyframes rGather{from{transform:translate(var(--x),var(--y));opacity:0}}
+.lvfx .r-draw{stroke-dasharray:100;animation:rDraw 1.4s 4.1s ease-in-out both}
+@keyframes rDraw{from{stroke-dashoffset:100}}
+.lvfx .r-rays{transform-origin:42px 31px;animation:rRays 3.4s 3.5s ease-out both}
+@keyframes rRays{from{transform:scale(.3) rotate(0);opacity:0}25%{opacity:1}to{transform:scale(1.12) rotate(90deg)}}
+.lvfx .r-nova{transform-origin:42px 31px;animation:rNova 1.3s calc(3.55s + var(--i)*.4s) ease-out}
+@keyframes rNova{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(3)}}
