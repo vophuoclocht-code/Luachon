@@ -437,8 +437,7 @@ input[type=date]{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid
 .cx-card{display:grid;gap:var(--s3);padding:var(--s4);background:var(--card);border-radius:var(--r-l);box-shadow:var(--sh-m)}
 .cx-q{font:600 1.15rem var(--serif)}
 .cx-wrap textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:var(--r-m);background:var(--bg);resize:vertical}
-.cx-quick{display:flex;flex-wrap:wrap;gap:var(--s2)}
-.cx-quick button{padding:0 14px;border-radius:var(--r-pill);background:#efe6fb;color:var(--p);font-size:.9rem}
+#cx-state{min-height:140px;max-height:40vh;field-sizing:content}
 .cx-advice{padding:var(--s3) var(--s4);border-radius:var(--r-m);background:#f1e6ff;color:var(--p-deep)}
 .cx-opt{display:flex;gap:var(--s3);padding:var(--s4);background:var(--card);border:2px solid transparent;border-radius:var(--r-m);box-shadow:var(--sh-s);cursor:pointer}
 .cx-opt:has(input:checked){border-color:var(--p-light);background:#f6edff}
@@ -450,6 +449,17 @@ input[type=date]{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid
 .cx-chip.mine{background:var(--p);color:#fff}
 .cx-add{display:flex;gap:var(--s2);align-items:center}
 .cx-main{width:100%;min-height:50px}
+.cx-card .btn{width:100%;min-height:52px}
+.cx-opt{align-items:flex-start;overflow-wrap:anywhere}
+.cx-opt>span{flex:1;min-width:0}
+.cx-opt input{width:26px;height:26px;margin:0}
+.cx-add textarea{flex:1;min-width:0;min-height:48px;field-sizing:content}
+.cx-add .btn{flex:none;min-height:48px;padding:0 var(--s4)}
+@media (max-width:480px){
+  #screen-choices{padding-left:var(--s3);padding-right:var(--s3)}
+  .cx-card{border-radius:var(--r-m)}
+  .cx-opt{padding:14px var(--s3)}
+}
 
 /* ===== Điện thoại: phản hồi chạm và chuyển động mượt (chỉ dùng transform/opacity) ===== */
 button,summary,label,input,select,textarea{touch-action:manipulation}

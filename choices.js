@@ -42,14 +42,13 @@ async function cxRun(state,mine){
   }catch(e){toast('Không gọi được AI ('+e.message+'). Kiểm tra mạng và khóa API')}
   cxBusy=false;if(cur==='choices')render()}
 
-const CX_QUICK=['Mệt, muốn nghỉ','Đang trì hoãn','Lo lắng, căng thẳng','Phân vân chưa quyết'];
 const cxChips=(f,names)=>Object.entries(f).map(([k,v])=>'<i class="cx-chip'+(v<0?' neg':'')+'">'+esc(cxName(k,names))+' '+(v>0?'+':'−')+Math.abs(v)+'</i>').join('');
 function rChoices(){
   const p=D.pending;
   let h='<div class="cx-wrap"><h1 class="h-date">Lựa chọn</h1>';
   if(cxBusy)return h+'<div class="empty">AI đang suy nghĩ…</div></div>';
   if(cxAsk)h+='<div class="cx-card"><button class="btn" data-cx="copy">1. Sao chép câu hỏi gửi AI</button><textarea id="cx-paste" rows="4" aria-label="Câu trả lời của AI" placeholder="2. Dán câu trả lời của AI vào đây"></textarea><button class="btn btn-primary" data-cx="paste">Dùng câu trả lời</button><button class="btn btn-ghost" data-cx="back">Hủy</button></div>';
-  else if(!p)h+='<div class="cx-card"><label class="cx-q" for="cx-state">Bạn đang thế nào?</label><textarea id="cx-state" rows="4" placeholder="Kể ngắn gọn điều bạn đang nghĩ…">'+esc(cxState)+'</textarea><div class="cx-quick">'+CX_QUICK.map(q=>'<button type="button" data-cx="quick">'+q+'</button>').join('')+'</div><button class="btn btn-primary" data-cx="suggest">Gợi ý cho tôi</button></div>';
+  else if(!p)h+='<div class="cx-card"><label class="cx-q" for="cx-state">Bạn đang thế nào?</label><textarea id="cx-state" rows="4" placeholder="Kể ngắn gọn điều bạn đang nghĩ…">'+esc(cxState)+'</textarea><button class="btn btn-primary" data-cx="suggest">Gợi ý cho tôi</button></div>';
   else{
     h+='<p class="h-sub">'+esc(p.state)+'</p>'+(p.advice?'<p class="cx-advice">'+esc(p.advice)+'</p>':'');
     p.opts.forEach((o,i)=>{if(p.locked&&!o.on)return;
@@ -64,7 +63,6 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.cxOn!==undefined){D.pending.opts[+t.dataset.cxOn].on=t.checked;save()}
   else if(t.dataset.cxKey!==undefined){try{localStorage.setItem('tq_gkey',t.value.trim())}catch(_){}render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!b)return;const a=b.dataset.cx,p=D.pending;
-  if(a==='quick'){cxState=b.textContent;render();return}
   if(a==='suggest'){cxState.trim()?cxRun(cxState.trim()):toast('Hãy nhập trạng thái');return}
   if(a==='mine'){cxMine.trim()?cxRun(p.state,cxMine.trim()):toast('Hãy nhập lựa chọn của bạn');return}
   if(a==='copy'){navigator.clipboard.writeText(cxAsk.prompt).then(()=>toast('Đã sao chép'),()=>toast('Không sao chép được'));return}
