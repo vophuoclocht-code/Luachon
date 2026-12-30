@@ -458,9 +458,6 @@ input[type=date]{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid
 .cx-more{border:1.5px dashed var(--p-light);border-radius:var(--r-m);color:var(--p);font-weight:600;min-height:48px}
 .cx-lab{font-size:.9rem;color:var(--ink2);margin-top:var(--s2)}
 .cx-h{font:600 1rem var(--serif);margin:var(--s2) 0 0!important}
-.cx-sum{flex:none;font:700 1.35rem var(--sans);font-style:normal;color:var(--p);text-align:center;min-width:40px}
-.cx-sum small{font-weight:400;font-size:.7rem}
-.cx-sum.neg{color:#a11d26}
 @media (max-width:480px){
   #screen-choices{padding-left:var(--s3);padding-right:var(--s3)}
   .cx-card{border-radius:var(--r-m)}
@@ -576,3 +573,14 @@ body.reduce-motion *,body.reduce-motion *::after{transition-duration:.01ms!impor
 .cx-wrap .cx-line>.cx-del{width:44px}
 .cx-wrap .cx-opt{display:flex;gap:12px;padding:14px;box-sizing:border-box}
 .cx-wrap .cx-opt>span{display:flex;flex-direction:column;gap:4px}
+
+/* Khung lựa chọn: ô tích một cột, nội dung một cột */
+.cx-wrap .cx-opt{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start;column-gap:12px;padding:16px;border:1.5px solid #e5d9f7;border-radius:16px;background:#fff}
+.cx-wrap .cx-opt:not(:has(input)){grid-template-columns:minmax(0,1fr)}
+.cx-wrap .cx-opt:has(input:checked){border-color:var(--p);background:#f5effd}
+.cx-wrap .cx-opt input{width:24px;height:24px;margin:0;accent-color:var(--p)}
+.cx-wrap .cx-opt>span{gap:8px;min-width:0}
+.cx-wrap .cx-opt :is(b,small){display:block;margin:0;text-align:left}
+.cx-wrap .cx-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.cx-wrap .cx-chips:empty{display:none}
+.cx-wrap .cx-chip{display:inline-flex;align-items:center;min-height:28px;margin:0;padding:0 10px;border-radius:999px;font-size:.85rem;font-style:normal}

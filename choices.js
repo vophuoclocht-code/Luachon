@@ -46,9 +46,7 @@ async function cxRun(state,mine){
 
 const cxChips=(f,names)=>Object.entries(f).map(([k,v])=>'<i class="cx-chip'+(v<0?' neg':'')+'">'+esc(cxName(k,names))+' '+(v>0?'+':'−')+Math.abs(v)+'</i>').join('');
 function cxOpt(o,i,locked){
-  const sum=Object.values(o.fx).reduce((a,v)=>a+v,0),has=cxHabits().length||Object.keys(o.fx).length;
-  return '<label class="cx-opt">'+(locked?'':'<input type="checkbox" data-cx-on="'+i+'"'+(o.on?' checked':'')+'>')+'<span><b>'+esc(o.t)+'</b>'+(o.why?'<small>'+esc(o.why)+'</small>':'')+'<span class="cx-chips">'+cxChips(o.fx)+'</span></span>'+
-    (has?'<em class="cx-sum'+(sum<0?' neg':'')+'">'+(sum>0?'+':sum<0?'−':'')+Math.abs(sum)+'<small>điểm</small></em>':'')+'</label>'}
+  return '<label class="cx-opt">'+(locked?'':'<input type="checkbox" data-cx-on="'+i+'"'+(o.on?' checked':'')+'>')+'<span><b>'+esc(o.t)+'</b>'+(o.why?'<small>'+esc(o.why)+'</small>':'')+'<span class="cx-chips">'+cxChips(o.fx)+'</span></span>'+'</label>'}
 function cxForm(){
   return '<div class="cx-card"><span class="cx-q">Bạn đang cân nhắc gì?</span>'+
     cxList.map((t,i)=>'<div class="cx-line"><textarea rows="1" data-cx-item="'+i+'" enterkeyhint="next" aria-label="Lựa chọn '+(i+1)+'" placeholder="Lựa chọn '+(i+1)+'">'+esc(t)+'</textarea>'+(cxList.length>1?'<button type="button" class="cx-del" data-cx="del" data-i="'+i+'" aria-label="Xóa lựa chọn '+(i+1)+'">×</button>':'')+'</div>').join('')+
