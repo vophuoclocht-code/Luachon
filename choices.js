@@ -96,7 +96,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cx]');if(!
   if(a==='copy'){navigator.clipboard.writeText(cxAsk.prompt).then(()=>toast('Đã sao chép'),()=>toast('Không sao chép được'));return}
   if(a==='paste'){if(!cxApply($('#cx-paste').value,cxAsk.state,cxAsk.mine))return}
   else if(a==='back')cxAsk=null;
-  else if(a==='lock'){if(!p.opts.some(o=>o.on)){toast('Hãy chọn ít nhất một việc');return}p.locked=true}
+  else if(a==='lock'){if(!p.opts.some(o=>o.on)){toast('Hãy chọn ít nhất một việc');return}p.locked=true;
+    /* thử đóng app; nếu máy chặn thì nhắc vuốt thoát */
+    setTimeout(()=>{window.close();setTimeout(()=>{if(!document.hidden)toast('Đã lưu. Vuốt lên để thoát app')},400)},300)}
   else if(a==='drop'){D.pending=null;cxState=''}
   else if(a==='finish'){const d={t:Date.now(),state:p.state,items:p.opts.filter(o=>o.on).map(o=>({t:o.t,fx:o.fx})),names:{}};
     const before=lvSnap([...new Set(d.items.flatMap(i=>Object.keys(i.fx)))]);
